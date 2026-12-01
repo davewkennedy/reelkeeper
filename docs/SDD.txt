@@ -1,0 +1,448 @@
+# Project Reelkeeper: Software Design Description (MVP)
+
+**Document:** SDD | **Revision:** A
+**Status:** Draft (team review)
+**Owner:** Hank | **Date:** 2026-11-24
+
+## 1. Introduction
+
+### 1.1 Purpose
+How the MVP meets docs/SRS.txt.
+
+### 1.2 Requirements covered
+All of SRS revision A.
+
+## 2. Architecture
+
+    Reelkeeper.sln
+    src/Reelkeeper.Core        domain model, services, interfaces (no UI,
+                             no SQLite, no FFmpeg types)
+    src/Reelkeeper.Catalog     ICatalogStore over SQLite (Microsoft.Data.Sqlite)
+    src/Reelkeeper.Media       IMediaProbe / IThumbnailer over FFmpeg
+                             (ffprobe/ffmpeg processes)
+    src/Reelkeeper.App         Avalonia 11 desktop UI, MVVM
+                             (CommunityToolkit.Mvvm), LibVLCSharp player
+    src/Reelkeeper.Cli         command-line tool on the same core (ARCH-N-001)
+    tests/*.Tests            xUnit per project; Avalonia.Headless UI tests
+    tools/                   fixtures, test-all, run-of-record, installer
+
+Rule: Reelkeeper.Core references nothing but the .NET base library. The App
+and Cli only call Core services; Catalog and Media implement Core
+interfaces (ARCH-N-002). Wiring is in each host's startup (DI with
+Microsoft.Extensions.DependencyInjection). A future server host could replace
+Catalog (server database) and Media (workers) without touching Core.
+
+Target: .NET 10 (LTS), x64 Windows.
+
+## 3. Design decisions
+
+| Decision | Options considered | Choice and why |
+|---|---|---|
+| UI | WPF, WinUI 3, Avalonia | Avalonia: WPF-like MVVM, Mac later |
+| Catalog store | EF Core, Dapper, raw ADO.NET | Raw Microsoft.Data.Sqlite + small mappers: fast, few dependencies, explicit SQL |
+| Media | FFmpeg libraries via bindings, processes | ffprobe/ffmpeg processes: robust, isolated crashes, easy to bundle |
+| Player | Avalonia native, FFmpeg + custom, LibVLC | LibVLCSharp: plays everything, frame stepping |
+| Skimming | Decode on hover, pre-rendered strips | A pre-rendered strip of N frames per clip, made at import |
+| Installer | MSIX, Inno Setup, Velopack | Velopack: a plain Setup.exe, self-contained, updates later |
+
+Licensing note: bundle an LGPL build of FFmpeg and
+LibVLC (LGPL), dynamically linked / as separate processes; record the
+licenses in an About box and a NOTICES file.
+
+## 4. Components
+
+### 4.1 Catalog (Reelkeeper.Catalog; CAT, NF-N-002)
+One SQLite file per catalog (WAL mode, foreign keys on). A catalog
+folder holds `catalog.reelkeeper` and `previews/` (thumbnails and skim
+strips, keyed by clip id). Every multi-step change is one transaction.
+Schema migrations are versioned (PRAGMA user_version).
+
+### 4.2 Import (Core ImportService; CAT-F-002..007)
+Walk the folder, match supported extensions, skip known non-video. For
+each file: identity = (normalized full path); a re-import updates nothing
+for a known path whose size and modified time are unchanged (CAT-F-004).
+Probe with IMediaProbe, write the clip, queue thumbnail and skim-strip
+generation. Errors are collected, never thrown out of the import
+(CAT-F-005). Progress via IProgress<T>; cancellation via
+CancellationToken (CAT-F-007). Files are opened read-only (CAT-F-003).
+Missing files: a background check marks clips missing; "locate folder"
+rebases paths under a moved folder (CAT-F-006).
+
+### 4.3 Media (Reelkeeper.Media; META, BRW)
+- Probe: `ffprobe -print_format json -show_format -show_streams`.
+  Capture time from (in order) QuickTime `com.apple.quicktime.creationdate`,
+  `creation_time`, file name patterns (VID_20190312_..., PXL_..., GX01...),
+  then file modified time; record which source was used (META-F-002).
+  GPS from `com.apple.quicktime.location.ISO6709` or `location` tags.
+  Camera from make/model tags.
+- Thumbnail: one JPEG at the poster time (default: 10% in, skipping
+  black frames).
+- Skim strip: N=20 frames evenly spaced, tiled into one JPEG (ffmpeg
+  `fps` + `tile`), shown by pointer position (BRW-F-002).
+- A bounded worker queue (CPU count / 2) generates previews after import.
+
+### 4.4 Organizing (Core; ORG, MOM)
+Items are clips or moments. Ratings, flags, labels, titles, captions and
+keywords are stored the same way for both. Keywords form a tree
+(parent_id); assigning a child implies its ancestors for search but only
+the child is stored. Batch operations take a list of items, one
+transaction (ORG-F-004). Suggestions (ORG-F-005): keywords on items in the
+same trip and folder, ranked by frequency, plus the 10 most recently used.
+
+### 4.5 Trips (Core TripService; TRIP)
+Proposal: sort clips by capture time; start a new group when the gap to
+the previous clip exceeds 30 hours (a night plus a quiet day), or when
+both have GPS and are more than 100 km apart (both thresholds are
+TripService options). A group longer than 14 days (also an option) is
+split at its largest internal gap, repeatedly, until every part is 14
+days or less, so someone who films most days doesn't get one endless
+"trip". Groups of fewer than 3 clips are not proposed.
+Proposals are stored with status Proposed; the user's Accept/Rename/Merge/
+Split/Dismiss changes status to Accepted (or Dismissed) and they are never
+recomputed (TRIP-F-005). Re-running proposals only considers clips not in
+an accepted trip. Names: default "<place or folder> <date range>".
+
+### 4.6 Collections and navigation (Core; COL, DATE)
+Folders come from clip paths (a folder tree, with counts). Collections
+are id lists. Smart collections store a rule tree (JSON: all/any of
+conditions); they are evaluated to SQL on demand so they are always
+current (COL-F-004). Date tree: counts per year/month/day from
+capture time. Timeline: per-day counts across the catalog.
+
+### 4.7 Finding (Core SearchService; FIND)
+SQLite FTS5 over titles, captions, keywords and file names, joined with
+attribute and metadata filters. Results are items (clips and moments).
+
+### 4.8 Sidecars and export (XMP, XMP-F-001/002)
+XMP per clip (`<file>.xmp`): dc:title, dc:description, dc:subject
+(flat keywords), lr:hierarchicalSubject (hierarchy, the de-facto
+standard), xmp:Rating, xmp:Label; moments in a `reelkeeper:` namespace.
+Written only when the user asks; read on import if present.
+Export: one JSON document of the whole catalog's records.
+
+### 4.9 App (Reelkeeper.App)
+Layout familiar to Lightroom users: left panel (catalog, folders, trips,
+dates, collections), centre (grid or viewer), right panel (metadata,
+keywords), filmstrip at the bottom, filter bar on top. Our own visual
+design and naming. Grid: virtualized (ItemsRepeater) with cached
+thumbnails. Keyboard: 0-5 rating, P/X/U flags, 6-9 labels, G grid, E
+viewer, I/O set moment in/out, M save moment.
+
+### 4.10 CLI (Reelkeeper.Cli)
+`reelkeeper catalog create|info`, `import <folder>`, `list`, `search`,
+`trips propose|list`, `rate|keyword|flag <ids>`, `moment add`,
+`export`, `xmp write`. Same services as the App.
+
+### 4.11 Media, trips and XMP rulings (Dale's review, 2026-11-24)
+Capture time:
+- captured_at is LOCAL wall-clock "YYYY-MM-DDTHH:MM:SS" (no zone), plus
+  captured_offset (minutes, null if unknown) and captured_src
+  (quicktime_creationdate | creation_time | filename | file_mtime |
+  user). A UTC-only creation_time is converted with the PC's zone at that
+  date and marked as an assumption. Makes known to write local time
+  labelled UTC (GoPro, some DJI and dashcams) are treated as local. The
+  date tree and trips use local wall-clock.
+- A source with year < 1990 or more than 1 day in the future is skipped
+  (1904/1970 epochs); fall through to the next source.
+- A user correction (captured_src = user) survives re-import and preview
+  regeneration.
+- width/height are the DISPLAY dimensions after rotation; fps is
+  avg_frame_rate as a double (VFR-safe).
+Trips:
+- Clips dated only by file_mtime are excluded from proposals by default.
+- Re-running proposals deletes current Proposed trips and recomputes over
+  clips not in Accepted trips; a group matching >= 80% of a Dismissed
+  trip's clips is not proposed again.
+- A clip is in at most one non-dismissed trip; moments follow their clip.
+- Merge, Split (at a local time) and manual creation produce Accepted
+  trips.
+- Default name: the most common folder name + an ISO date range, e.g.
+  "Borrego 2019-03-12..15" (across months "2019-03-30..04-02"). No place
+  names from GPS (offline).
+Media:
+- Poster: try 10%, 20%, 30%... and take the first frame with mean luma
+  > 24 (TV-range black is 16). Thumbnail 320 px wide. Skim strip: 20
+  frames, 160 px wide, ONE row (frame i at x = i * w). Files
+  previews/<clipId>.jpg and
+  previews/<clipId>.strip.jpg, regenerated when the poster changes.
+- Every ffprobe/ffmpeg process has a 30 s timeout (killed after); a
+  broken file is an import error, never a crash.
+- The preview queue has Prioritize(clipIds), so visible thumbnails come
+  first.
+XMP:
+- Write "<name>.xmp" (extension replaced; Adobe interop), or
+  "<name>.<ext>.xmp" if another video shares the base name; read both.
+- MERGE into an existing sidecar: update Reelkeeper's properties, keep every
+  other namespace and property.
+- xmp:Rating 0-5; xmp:Label as Lightroom's names (Red, Yellow, Green,
+  Blue, Purple); pick/reject in the reelkeeper: namespace (not Rating -1);
+  a user-corrected date as xmp:CreateDate. Namespace URI
+  "https://ns.reelkeeper.invalid/1.0/" until the name is final.
+- Sidecars are read on import for NEW clips only; known clips only on an
+  explicit "Read metadata from files".
+Fixtures: generated on demand (gitignored), never committed. ffmpeg and
+ffprobe come from PATH or a setting/env var (REELKEEPER_FFMPEG_DIR).
+
+### 4.12 Viewer, CLI and no-network rulings (John's review, 2026-11-24)
+Viewer:
+- Capture time per 4.11 (local wall-clock + offset): the date tree,
+  timeline and trips group by the local day.
+- The LibVLC video surface is a native window: the moment timeline,
+  in/out markers and transport controls sit BELOW the video, never on top.
+- An App-level IPlayer (Load, Play, Pause, Seek, StepFrame, Volume,
+  TimeChanged): LibVlcPlayer for real, FakePlayer for headless tests.
+  Actual video rendering is verified by demonstration.
+- Frame stepping: Right and Left step one frame forward and back.
+- Moments: 0 <= start < end <= duration, at least 100 ms; overlaps
+  allowed. Accuracy (MOM-F-001, David's decision B, 2026-11-25):
+  - While paused (after a seek, a frame step or a pause), the picture is
+    the exact frame at the mark position: FFmpeg decodes it
+    (FfmpegFrameGrabber) and the viewer shows it in place of the LibVLC
+    surface, which is hidden while paused (airspace: nothing is drawn
+    over the video). Marks taken while paused match the picture exactly.
+  - While a new paused frame decodes, the previous picture is dimmed, so
+    an earlier frame never passes for the one being marked.
+  - While playing, a mark is within 2 frames of the picture on screen.
+  - If FFmpeg can't decode the frame, the viewer shows LibVLC's picture
+    and says that it may be a nearby frame.
+  Why: a paused LibVLC 3 seek can leave a stale frame on screen (up to
+  ~34 frames away; tools/records/manual-evidence.txt, MOM-F-001).
+- Decoding: hardware d3d11va, passed as the media option
+  ":avcodec-hw=d3d11va" (LibVLCSharp's EnableHardwareDecoding is left
+  alone: set false it adds ":avcodec-hw=none", overriding any global
+  option). Software decoding took 1-3.3 cores on 4K HEVC and fell below
+  real time. d3d11va crashes with LibVLC's dummy video output, so the
+  headless NF-N-001 test decodes in software; the hardware path is
+  verified by manual evidence (tools/viewer-appcheck). REELKEEPER_HWDEC=none
+  switches the app to software decoding (support).
+- PlayerClock (behind IPlayer): LibVLC's Time is coarse (250-500 ms
+  updates, unchanged by NextFrame), so the viewer keeps its own clock:
+  playing = last Time + Stopwatch elapsed x rate, re-anchored on each
+  TimeChanged; paused = seek target + steps x (1000 / fps). I/O marks
+  use PlayerClock, never MediaPlayer.Time. The first NextFrame after a
+  seek is a no-op (handled).
+- Avalonia 11.3.x (LibVLCSharp.Avalonia 3.10.2 requires it), not 12.
+  Deleting a moment (after a confirmation) removes its item row,
+  keywords and collection memberships in one transaction; no undo in
+  the MVP.
+- Opening a moment: the clip opens at start_ms, plays, and pauses at
+  end_ms, with "play on" to continue. A moment's thumbnail is the frame at
+  start_ms (Dale's preview queue makes it).
+- Poster: Core SetPosterAsync(clipId, ms) writes poster_ms and queues a
+  thumbnail regeneration; the skim strip is unchanged.
+- Split: Bobby owns the year/month/day date tree (DATE-F-001) in the left
+  panel; John owns the timeline view (DATE-F-002), whose click filters
+  the grid through the same filter state.
+- A Core/App SelectionService holds the current items. When a moment is
+  selected, the metadata and keyword panels edit the MOMENT and say so;
+  with several items selected, panels show mixed values and an edit
+  applies to all (ORG-F-004).
+- Keys: Space play/pause; Left/Right frame step; Shift+Left/Right 5 s;
+  I/O/M moments; Up/Down volume; ratings/flags/labels per 4.9. Single-key
+  shortcuts are suppressed while a text box has focus. The filmstrip
+  takes Left/Right only while it has focus.
+- The filmstrip shows the grid's current view (source + filters + sort),
+  moments included, as Lightroom does.
+- A missing file shows "File missing: <path>" with Locate folder; the
+  panels stay editable.
+No network:
+- LibVLC is created with --no-lua --no-metadata-network-access
+  --no-stats and no service discovery; only the needed plugins ship. The
+  no-network test covers playback too.
+- Velopack's update check is not called in the MVP (manual updates).
+CLI:
+- Every command takes --catalog <path> (or REELKEEPER_CATALOG) and --json.
+  Exit codes: 0 ok, 2 usage, 3 not found, 4 partial (e.g. import errors).
+  Ids are item ids (clips and moments); list/search print them.
+- Commands (every core operation): catalog create|info; import; list;
+  search; rate; flag; label; title; caption; keyword add|remove; moment
+  add|edit|delete; trips propose|list|accept|rename|merge|split|dismiss|
+  create; collection create|add|remove|smart; date fix; poster set;
+  locate; export; xmp write|read.
+Licensing: FFmpeg is an LGPL build (no --enable-gpl, no nonfree; decoding
+and JPEG previews only). The LibVLC bundle leaves out GPL-only plugins.
+Setup.exe is unsigned in the MVP (SmartScreen warns; a code-signing
+certificate is David's decision later).
+
+### 4.13 Safety, identity and CLI rulings (Peggy's and Joseph's reviews)
+Files: video files are never written, moved, renamed or deleted; the only
+write into user folders is an XMP sidecar on explicit request (merged per
+4.11, written atomically: temp file + rename). Previews and temp files
+live in the catalog folder. The MVP never deletes files from disk.
+"Remove from catalog" deletes the clip, its moments, trip memberships and
+collection entries in one transaction (CAT-F-008).
+Identity and re-import (CAT-F-004, 009, 010):
+- A clip's location = volume id (volume GUID, or the volume serial for
+  removable drives) + the path relative to the volume root. Paths are
+  normalized: full path, case-folded, no \\?\ prefix, 8.3 names expanded,
+  junctions/symlinks resolved. A drive returning as F: instead of E:
+  matches by volume id.
+- A content fingerprint = size + SHA-256 of the first and last 4 MB +
+  duration. On import, a known fingerprint at a new path is offered as a
+  relink ONLY when the known clip is Missing (default yes) or Offline
+  (offered, default NO: the original drive is probably just unplugged). If
+  the original is still present, the new file is a second copy: ask,
+  default "skip", alternative "add as a copy".
+- Same location, changed size or mtime:
+  - same capture time (an edit of the same recording): status changed,
+    re-probe, keep every user record, flag moments beyond the new
+    duration (never drop them);
+  - different fingerprint AND a different capture time or duration (a
+    camera reused the file name): a NEW clip; the old clip becomes
+    Missing with all its records kept.
+- Video on network shares (NAS) is supported: volume id = \server\share
+  (case-folded), mapped drive letters are normalized to their UNC path,
+  and clips are Offline while the share is unreachable. (Only the
+  CATALOG is refused on a share, NF-N-008.)
+- A volume that isn't mounted makes its clips Offline (shown per drive);
+  Missing is for a mounted volume where the file is gone. Neither ever
+  removes records.
+Catalog safety (NF-N-002, 006, 007, 008):
+- Single writer: the catalog folder holds catalog.lock (opened with an
+  exclusive share mode for the process lifetime). A second App or CLI
+  opens read-only with a message, or exits 5 (CLI "catalog locked") for
+  a write command.
+- Backups: catalog.reelkeeper copied with the SQLite online backup API to
+  backups/<timestamp>.reelkeeper on request and always before a schema
+  migration. user_version greater than known: refuse to open.
+- Network shares (UNC or mapped network drives) are refused; paths under
+  OneDrive, Dropbox, Google Drive or iCloud folders get a warning.
+- Crash tests kill the process during import, a 20k-item batch tag, a
+  trip merge and split, and a migration; afterwards PRAGMA
+  integrity_check = ok and each operation is all or nothing. Previews
+  are disposable and rebuilt.
+- No undo in the MVP (known limit); batch operations on more than 100
+  items ask for confirmation.
+Trips (adds to 4.11):
+- ANY user change to a trip (name, keywords, membership, merge, split)
+  makes it Accepted.
+- Dismissed trips keep their clip set; a proposal matching >= 80% of one
+  is not shown again.
+- New clips inside an accepted trip's dates are not auto-added; the trip
+  shows "N new clips may belong here: add?". A date fix that moves a clip
+  outside its trip leaves it in the trip.
+- Trip keywords are COPIED to its clips (TRIP-F-003), with the source
+  recorded (item_keywords.source = 'user' | 'trip:<id>'). Removing the
+  keyword from the trip removes only the trip-sourced copies; a keyword
+  the user also added directly stays.
+Moments and search:
+- Trip, date, folder and camera filters match a moment through its clip.
+  Keywords are NOT inherited: a moment matches on its own keywords,
+  title and caption.
+- A keyword matches its descendants ("Places" finds "Places > Borrego")
+  in filters and smart collections. XMP dc:subject includes ancestors
+  (Lightroom does); lr:hierarchicalSubject uses "|" separators.
+Time shift (META-F-005): shift selected clips by +/- d h m s; recorded as
+captured_src = user.
+Performance (BRW-F-006, NF-N-003): measured by perf checks on a synthetic
+20k-clip catalog and on 1,000 fixture clips on the reference PC.
+Tests: XMP tests use a separate WRITABLE copy, and the byte-for-byte
+receipt still covers its video files. Integration tests run on a
+READ-ONLY copy of the fixtures (file
+attribute + deny-write ACL); before and after the whole suite the tree's
+SHA-256, size, mtime, attributes and file list must match exactly
+(CAT-F-003). The no-network check watches the App process and its
+children (Get-NetTCPConnection and UDP endpoints) through a full flow
+including playback, plus a static scan for HttpClient, Socket and Dns.
+Any non-loopback endpoint fails; loopback endpoints are listed (none
+are expected) and the static scan is the backstop for short-lived
+connections. Screen readers (NF-N-005): a static check that every
+interactive control has AutomationProperties.Name and is reachable by
+Tab, plus one manual NVDA entry.
+Tool locator (Dale, in Media): ffmpeg/ffprobe/libvlc are found from
+REELKEEPER_FFMPEG_DIR (dev override), then <app dir>\tools, then PATH. The
+shipped LGPL FFmpeg can't encode H.264; fixtures use the dev FFmpeg.
+CLI (adds to 4.12):
+- Items are addressed by item id only; selectors --trip N, --folder P,
+  --collection N and --search Q select many (e.g. keyword add --trip 3).
+- Keyword paths use ">" ("Places>California>Borrego"), created on add;
+  keyword list (tree) | rename | remove.
+- Also normative: list/search with --sort and the filter flags; suggest
+  (ORG-F-005); dates (tree counts) and timeline; time shift; remove;
+  missing check; backup; collection smart --rule <file.json | inline>.
+- import --dry-run; progress on stderr; errors at the end; exit 4 with
+  the failed paths in --json. Ctrl+C cancels cleanly (catalog
+  consistent), exit 130. Exit 5 = catalog locked. Exit 1 = unexpected
+  error (a bug; prints a short message, never a raw stack trace).
+- Smart-rule JSON: reads accept any property casing; writes are
+  canonical ("type" lowercase, other properties PascalCase). A rule
+  missing "type" is a usage error (exit 2).
+- Label keys (ruling 2026-11-24, Hank): 6-9 = Red, Yellow, Green, Blue,
+  as in Lightroom; Purple from the menu or the label buttons. Not F6-F10
+  (F10 opens the menu bar in Windows apps).
+- stdout carries JSON only with --json (human text to stderr), UTF-8
+  without BOM; field names = the Core DTOs (Bill owns the shapes).
+- Catalog resolution: --catalog > REELKEEPER_CATALOG > error (no implicit
+  default).
+- Moment operations take the moment's item id; clip-only operations
+  (remove, date fix/shift, poster, moment add) refuse a moment id, so a
+  moment can never remove its clip. More than 100 items needs --yes;
+  export refuses to overwrite without --yes. "keyword delete" deletes
+  the keyword itself; "keyword remove" removes it from items.
+Installer: per-user Velopack install in %LocalAppData% (no admin);
+uninstall never touches catalogs or video. Bundle = LGPL shared FFmpeg
+(ffmpeg + ffprobe, decoders only) + libvlc/libvlccore + only LGPL plugins
+(trimmed). About box (Bobby) shows NOTICES.txt (Joseph). App id and
+product name live in one config (rename = one edit). Size ~200-300 MB is
+acceptable.
+
+## 5. Data model (SQLite)
+
+    clips(id, volume_id, rel_path, path, folder, file_size, file_mtime,
+          fingerprint, status 'ok'|'missing'|'offline'|'changed',
+          UNIQUE(volume_id, rel_path),
+          captured_at, captured_offset, captured_src, duration_ms,
+          width, height, fps,
+          codec, camera_make, camera_model, lat, lon, poster_ms,
+          imported_at)
+    moments(id, clip_id, start_ms, end_ms, created_at)
+    items(id, kind 'clip'|'moment', ref_id, rating, flag, label, title,
+          caption)            -- one row per clip and per moment
+    keywords(id, parent_id, name, UNIQUE(parent_id, name))
+    item_keywords(item_id, keyword_id, source 'user'|'trip:<id>',
+          PRIMARY KEY(item_id, keyword_id, source))
+                       -- search, export and XMP de-duplicate by keyword
+    trips(id, name, status 'Proposed'|'Accepted'|'Dismissed',
+          start_at, end_at)
+    trip_clips(trip_id, clip_id)
+    collections(id, name, kind 'manual'|'smart', rule_json)
+    collection_items(collection_id, item_id)
+    search_fts (FTS5 over item text and keywords)
+
+## 6. Interfaces
+
+Core interfaces: ICatalogStore, IMediaProbe, IThumbnailer, IClock,
+IFileSystem (testable). File formats: catalog (SQLite), XMP sidecars,
+JSON export.
+
+## 7. Security and privacy
+No network access anywhere (NF-N-001; a test asserts no sockets are
+opened). Video files opened read-only. No telemetry.
+
+## 8. Performance and scale
+Indexed columns: captured_at, folder, rating, flag, label, trip.
+Thumbnails loaded lazily, cached in memory (LRU). Import probes in
+parallel (bounded). Target: 20,000 clips in the grid (BRW-F-006).
+
+## 9. Testing approach
+- Fixtures: tools/fixtures generates small test videos with FFmpeg
+  (testsrc), with chosen creation_time, GPS tags, cameras, durations and
+  formats, plus a broken file; trips are built from their timestamps.
+- Unit tests (xUnit) for Core services against an in-memory/temporary
+  SQLite catalog and a fake media probe.
+- Integration tests: import the fixtures with the real FFmpeg.
+- UI tests: Avalonia.Headless for the main flows.
+- CLI end-to-end tests.
+- test-all prints `CHECK <tool>:<REQ-ID> PASS|FAIL` lines and a
+  requirement table; the run of record uses a clean checkout.
+
+## 10. Open items
+| Item | Owner | Due |
+|---|---|---|
+| Trip thresholds (30 h, 100 km; road trips may split on distance, user merges) to tune with real libraries | David | After MVP |
+| Bundled FFmpeg/LibVLC builds and licenses | Joseph | Installer |
+
+## 11. Revision history
+| Rev | Date | Summary | Approved by |
+|---|---|---|---|
+| A | 2026-11-24 | Initial draft | (pending) |

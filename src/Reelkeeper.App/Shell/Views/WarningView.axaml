@@ -1,0 +1,18 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Reelkeeper.App.Shell.ViewModels"
+             x:Class="Reelkeeper.App.Shell.Views.WarningView"
+             x:DataType="vm:WarningViewModel">
+  <Border BorderBrush="{StaticResource LabelYellowBrush}" BorderThickness="0,3,0,0" Padding="24">
+    <StackPanel Spacing="14">
+      <StackPanel Orientation="Horizontal" Spacing="12">
+        <Border Width="32" Height="32" CornerRadius="16" Background="{StaticResource LabelYellowBrush}">
+          <TextBlock Text="!" FontSize="20" FontWeight="Bold" Foreground="{StaticResource Bg0Brush}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+        </Border>
+        <TextBlock Text="{Binding Heading}" Classes="title" VerticalAlignment="Center" />
+      </StackPanel>
+      <TextBlock Text="{Binding Message}" TextWrapping="Wrap" />
+      <Button Content="{Binding ButtonText}" Classes="accent" HorizontalAlignment="Right" Click="OnDismiss" AutomationProperties.Name="Close the warning" />
+    </StackPanel>
+  </Border>
+</UserControl>

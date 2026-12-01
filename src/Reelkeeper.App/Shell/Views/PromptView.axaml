@@ -1,0 +1,15 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Reelkeeper.App.Shell.ViewModels"
+             x:Class="Reelkeeper.App.Shell.Views.PromptView"
+             x:DataType="vm:PromptViewModel">
+  <StackPanel Margin="24" Spacing="12">
+    <TextBlock Text="{Binding Title}" Classes="title" />
+    <TextBlock Text="{Binding Label}" Classes="muted" TextWrapping="Wrap" />
+    <TextBox Text="{Binding Text}" AutomationProperties.Name="Name" />
+    <StackPanel Orientation="Horizontal" Spacing="10" HorizontalAlignment="Right">
+      <Button Content="Cancel" Command="{Binding CancelCommand}" />
+      <Button Content="{Binding OkText}" Classes="accent" Command="{Binding OkCommand}" />
+    </StackPanel>
+  </StackPanel>
+</UserControl>

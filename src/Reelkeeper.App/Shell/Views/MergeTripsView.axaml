@@ -1,0 +1,22 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Reelkeeper.App.Shell.ViewModels"
+             x:Class="Reelkeeper.App.Shell.Views.MergeTripsView"
+             x:DataType="vm:MergeTripsViewModel">
+  <StackPanel Margin="24" Spacing="12">
+    <TextBlock Text="Merge trips" Classes="title" />
+    <TextBlock Text="Tick two or more trips to combine into one." Classes="muted" />
+    <ItemsControl ItemsSource="{Binding Picks}" MaxHeight="240">
+      <ItemsControl.ItemTemplate>
+        <DataTemplate x:DataType="vm:TripPick">
+          <CheckBox IsChecked="{Binding IsChecked}" Content="{Binding Label}" Margin="0,2" />
+        </DataTemplate>
+      </ItemsControl.ItemTemplate>
+    </ItemsControl>
+    <TextBox Text="{Binding Name}" Watermark="Name for the merged trip (optional)" AutomationProperties.Name="Name for the merged trip" />
+    <StackPanel Orientation="Horizontal" Spacing="10" HorizontalAlignment="Right">
+      <Button Content="Cancel" Command="{Binding CancelCommand}" />
+      <Button Content="Merge" Classes="accent" Command="{Binding MergeCommand}" />
+    </StackPanel>
+  </StackPanel>
+</UserControl>

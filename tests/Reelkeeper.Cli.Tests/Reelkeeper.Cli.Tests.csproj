@@ -1,0 +1,22 @@
+<!-- Reelkeeper.Cli.Tests: xUnit tests (Joseph; structure Boomhauer). -->
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <IsPackable>false</IsPackable>
+    <IsTestProject>true</IsTestProject>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+    <PackageReference Include="xunit" />
+    <PackageReference Include="xunit.runner.visualstudio" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\Reelkeeper.Core\Reelkeeper.Core.csproj" />
+    <ProjectReference Include="..\..\src\Reelkeeper.Catalog\Reelkeeper.Catalog.csproj" />
+    <ProjectReference Include="..\..\src\Reelkeeper.Media\Reelkeeper.Media.csproj" />
+    <ProjectReference Include="..\..\src\Reelkeeper.Cli\Reelkeeper.Cli.csproj" />
+    <ProjectReference Include="..\Reelkeeper.Testing\Reelkeeper.Testing.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <Using Include="Xunit" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,25 @@
+<!-- Reelkeeper.App.Tests: xUnit tests (Bobby, John Redcorn; Avalonia.Headless added by Boomhauer). -->
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <IsPackable>false</IsPackable>
+    <IsTestProject>true</IsTestProject>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+    <PackageReference Include="xunit" />
+    <PackageReference Include="xunit.runner.visualstudio" />
+    <PackageReference Include="Avalonia.Headless.XUnit" />
+    <PackageReference Include="Microsoft.Data.Sqlite" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\Reelkeeper.Core\Reelkeeper.Core.csproj" />
+    <ProjectReference Include="..\..\src\Reelkeeper.App\Reelkeeper.App.csproj" />
+    <ProjectReference Include="..\..\src\Reelkeeper.Hosting\Reelkeeper.Hosting.csproj" />
+    <ProjectReference Include="..\Reelkeeper.Testing\Reelkeeper.Testing.csproj" />
+    <ProjectReference Include="..\Reelkeeper.TestKit\Reelkeeper.TestKit.csproj" />
+    <ProjectReference Include="..\Reelkeeper.TestKit.Core\Reelkeeper.TestKit.Core.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <Using Include="Xunit" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,54 @@
+# <Product or component>: Software Requirements Specification
+
+**Document:** <number> | **Revision:** <A>
+**Status:** Draft / In review / Approved
+**Owner:** <name> | **Date:** <YYYY-MM-DD>
+
+## 1. Introduction
+
+### 1.1 Purpose
+### 1.2 Scope
+### 1.3 Definitions
+| Term | Meaning |
+|---|---|
+### 1.4 References
+Other controlled documents by number and title.
+
+## 2. Overall description
+
+### 2.1 Product perspective
+### 2.2 Users and their goals
+### 2.3 Constraints
+### 2.4 Assumptions and dependencies
+
+## 3. Requirements
+
+Each requirement is one testable "shall" statement about WHAT the product
+does, never HOW. Design choices belong in the SDD.
+
+### 3.1 <Feature area>
+
+| ID | Requirement | Rationale | Source | Priority | Verification |
+|---|---|---|---|---|---|
+| <AREA>-F-001 | The product shall ... | Why it matters | User need / Vision §x / Standard | Must / Should / Could | Test / Analysis / Inspection / Demonstration |
+
+### 3.n Non-functional requirements
+
+| ID | Requirement | Rationale | Source | Priority | Verification |
+|---|---|---|---|---|---|
+| <AREA>-N-001 | ... | | | | |
+
+## 4. Traceability
+
+Each requirement maps to the tests or records that verify it.
+
+## 5. Open items
+
+| Item | Owner | Due |
+|---|---|---|
+
+## 6. Revision history
+
+| Rev | Date | Summary | Approved by |
+|---|---|---|---|
+| A | <date> | Initial release | <name> |

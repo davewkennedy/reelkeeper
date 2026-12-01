@@ -1,0 +1,10 @@
+<!-- Every *.Tests project gets the requirement-tag attributes (Reelkeeper.TestKit)
+     without editing its csproj. Owner: Boomhauer. Chains to the repo-level
+     Directory.Build.props first. Reelkeeper.Harness.Tests references the kit
+     itself (it tests it). -->
+<Project>
+  <Import Project="$([MSBuild]::GetPathOfFileAbove('Directory.Build.props', '$(MSBuildThisFileDirectory)../'))" />
+  <ItemGroup Condition="$(MSBuildProjectName.EndsWith('.Tests')) And '$(MSBuildProjectName)' != 'Reelkeeper.Harness.Tests'">
+    <ProjectReference Include="$(MSBuildThisFileDirectory)Reelkeeper.TestKit\Reelkeeper.TestKit.csproj" />
+  </ItemGroup>
+</Project>

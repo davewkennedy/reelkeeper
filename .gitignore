@@ -1,0 +1,10 @@
+bin/
+obj/
+build/
+*.user
+.vs/
+*.db
+*.db-*
+__pycache__/
+*.bak
+x/

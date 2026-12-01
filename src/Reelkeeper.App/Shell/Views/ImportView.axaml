@@ -1,0 +1,51 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Reelkeeper.App.Shell.ViewModels"
+             x:Class="Reelkeeper.App.Shell.Views.ImportView"
+             x:DataType="vm:ImportViewModel">
+  <StackPanel Margin="24" Spacing="14">
+    <TextBlock Text="Import video" Classes="title" />
+
+    <StackPanel Spacing="8" IsVisible="{Binding IsChoose}">
+      <TextBlock Text="Choose a folder. Reelkeeper reads every video inside it, including subfolders. Your files are never moved or changed." Classes="muted" TextWrapping="Wrap" />
+      <Grid ColumnDefinitions="*,Auto">
+        <TextBox AutomationProperties.Name="Folder to import" Text="{Binding Folder}" Watermark="Folder of video" />
+        <Button Grid.Column="1" Content="Browse..." Command="{Binding BrowseCommand}" Margin="8,0,0,0" />
+      </Grid>
+      <StackPanel Orientation="Horizontal" Spacing="10" HorizontalAlignment="Right" Margin="0,8,0,0">
+        <Button Content="Cancel" Command="{Binding CloseDialogCommand}" />
+        <Button Content="Import" Classes="accent" Command="{Binding StartCommand}" />
+      </StackPanel>
+    </StackPanel>
+
+    <StackPanel Spacing="10" IsVisible="{Binding IsRunning}">
+      <ProgressBar Minimum="0" Maximum="100" Value="{Binding ProgressValue}" IsIndeterminate="{Binding Indeterminate}" />
+      <TextBlock Text="{Binding CurrentFile}" Classes="muted" TextTrimming="CharacterEllipsis" />
+      <StackPanel Orientation="Horizontal" Spacing="16">
+        <TextBlock Text="{Binding Added, StringFormat='{}{0:N0} added'}" />
+        <TextBlock Text="{Binding Skipped, StringFormat='{}{0:N0} already in catalog'}" Classes="muted" />
+        <TextBlock Text="{Binding ErrorCount, StringFormat='{}{0:N0} unreadable'}" Classes="muted" />
+      </StackPanel>
+      <Button Content="Cancel import" Command="{Binding CancelRunningCommand}" HorizontalAlignment="Right" />
+    </StackPanel>
+
+    <StackPanel Spacing="10" IsVisible="{Binding IsDone}">
+      <TextBlock Text="{Binding Summary}" TextWrapping="Wrap" />
+      <ListBox AutomationProperties.Name="Files that could not be read" ItemsSource="{Binding Errors}" IsVisible="{Binding HasErrors}" MaxHeight="160">
+        <ListBox.ItemTemplate>
+          <DataTemplate>
+            <TextBlock Text="{Binding}" Classes="muted" TextTrimming="CharacterEllipsis" />
+          </DataTemplate>
+        </ListBox.ItemTemplate>
+      </ListBox>
+      <StackPanel Spacing="8" IsVisible="{Binding HasPending}">
+        <TextBlock Text="{Binding RelinkText}" TextWrapping="Wrap" />
+        <StackPanel Orientation="Horizontal" Spacing="10">
+          <Button Content="Keep separate" Command="{Binding KeepSeparateCommand}" Classes="accent" AutomationProperties.Name="Keep these as new clips" />
+          <Button Content="Link to new copies" Command="{Binding ApplyRelinksCommand}" AutomationProperties.Name="Link missing clips to the new copies" />
+        </StackPanel>
+      </StackPanel>
+      <Button Content="Close" Classes="accent" Command="{Binding CloseDialogCommand}" HorizontalAlignment="Right" />
+    </StackPanel>
+  </StackPanel>
+</UserControl>

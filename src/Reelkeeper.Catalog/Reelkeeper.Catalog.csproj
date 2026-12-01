@@ -1,0 +1,22 @@
+<!-- Reelkeeper.Catalog: ICatalogStore / ICatalogFactory over SQLite (owner: Bill; SDD 4.1, 5). -->
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <RootNamespace>Reelkeeper.Catalog</RootNamespace>
+  </PropertyGroup>
+  <!-- Crash-test hooks (NF-N-002): only with -p:ReelkeeperTestHooks=true; never in a default or Release build. -->
+  <PropertyGroup Condition="'$(ReelkeeperTestHooks)' == 'true'">
+    <DefineConstants>$(DefineConstants);REELKEEPER_TEST_HOOKS</DefineConstants>
+  </PropertyGroup>
+  <Target Name="RefuseTestHooksInRelease" BeforeTargets="Build" Condition="'$(ReelkeeperTestHooks)' == 'true' And '$(Configuration)' == 'Release'">
+    <Error Text="ReelkeeperTestHooks must never be set in a Release build (Peggy, NF-N-002 hooks)." />
+  </Target>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Data.Sqlite" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Reelkeeper.Core\Reelkeeper.Core.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="Reelkeeper.Catalog.Tests" />
+  </ItemGroup>
+</Project>

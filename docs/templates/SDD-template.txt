@@ -1,0 +1,53 @@
+# <Product or component>: Software Design Description
+
+**Document:** <number> | **Revision:** <A>
+**Status:** Draft / In review / Approved
+**Owner:** <name> | **Date:** <YYYY-MM-DD>
+
+## 1. Introduction
+
+### 1.1 Purpose
+### 1.2 Requirements covered
+The SRS this design satisfies, by number.
+
+## 2. Architecture
+
+The major parts, their responsibilities, and how they talk. A diagram
+where it helps.
+
+## 3. Design decisions
+
+| Decision | Options considered | Choice and why |
+|---|---|---|
+
+## 4. Components
+
+For each component: responsibility, interfaces, data, error handling, and
+the requirement IDs it satisfies.
+
+### 4.1 <Component>
+
+## 5. Data model
+
+## 6. Interfaces
+
+Public APIs, file formats, external services.
+
+## 7. Security and privacy
+
+## 8. Performance and scale
+
+## 9. Testing approach
+
+How each requirement is verified (unit, integration, UI, manual).
+
+## 10. Open items
+
+| Item | Owner | Due |
+|---|---|---|
+
+## 11. Revision history
+
+| Rev | Date | Summary | Approved by |
+|---|---|---|---|
+| A | <date> | Initial release | <name> |

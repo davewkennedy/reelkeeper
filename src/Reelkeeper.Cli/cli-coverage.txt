@@ -1,0 +1,90 @@
+# cli-coverage.txt: every public method of the Core service interfaces
+# (IServices.cs) and the CLI command that reaches it (ARCH-N-001).
+# Format: <Interface>.<Method>: reelkeeper <command words>
+#      or <Interface>.<Method>: internal  <reason>
+# Keys use the interface's real method names (overloads share one key).
+# Owner: Joseph. Checked by tests/Reelkeeper.Cli.Tests (CLI side) and
+# static:ARCH-N-001 (Boomhauer: interfaces side).
+
+ICatalogEvents.Raise: internal  raised by Core after a commit; no user action
+ICatalogService.Create: reelkeeper catalog create
+ICatalogService.Open: reelkeeper catalog info
+ICatalogService.Close: internal  the CLI process exits after one command
+ICatalogService.Backup: reelkeeper backup
+
+IImportService.ImportAsync: reelkeeper import
+IImportService.ApplyRelinks: reelkeeper import
+
+IClipService.CheckFilesAsync: reelkeeper missing check
+IClipService.LocateFolder: reelkeeper locate
+IClipService.Remove: reelkeeper remove
+IClipService.SetCaptureTime: reelkeeper date fix
+IClipService.ShiftCaptureTime: reelkeeper date shift
+IClipService.SetPosterAsync: reelkeeper poster set
+IClipService.Get: reelkeeper show
+IClipService.ClipOfItem: reelkeeper show
+
+IOrganizeService.SetRating: reelkeeper rate
+IOrganizeService.SetFlag: reelkeeper flag
+IOrganizeService.SetLabel: reelkeeper label
+IOrganizeService.SetTitle: reelkeeper title
+IOrganizeService.SetCaption: reelkeeper caption
+IOrganizeService.AddKeyword: reelkeeper keyword add
+IOrganizeService.RemoveKeyword: reelkeeper keyword remove
+IOrganizeService.KeywordTree: reelkeeper keyword list
+IOrganizeService.FindKeyword: reelkeeper keyword remove
+IOrganizeService.RenameKeyword: reelkeeper keyword rename
+IOrganizeService.DeleteKeyword: reelkeeper keyword delete
+IOrganizeService.Suggest: reelkeeper suggest
+IOrganizeService.GetItems: reelkeeper show
+IOrganizeService.KeywordsOf: reelkeeper keyword list
+
+IMomentService.Add: reelkeeper moment add
+IMomentService.Edit: reelkeeper moment edit
+IMomentService.Delete: reelkeeper moment delete
+IMomentService.MomentsOf: reelkeeper show
+IMomentService.Get: reelkeeper show
+
+ITripService.Propose: reelkeeper trips propose
+ITripService.List: reelkeeper trips list
+ITripService.Get: reelkeeper trips show
+ITripService.Accept: reelkeeper trips accept
+ITripService.Rename: reelkeeper trips rename
+ITripService.Merge: reelkeeper trips merge
+ITripService.Split: reelkeeper trips split
+ITripService.Dismiss: reelkeeper trips dismiss
+ITripService.Create: reelkeeper trips create
+ITripService.AddClips: reelkeeper trips add
+ITripService.RemoveClips: reelkeeper trips remove
+ITripService.CandidatesFor: reelkeeper trips show
+ITripService.AddKeyword: reelkeeper keyword add
+ITripService.RemoveKeyword: reelkeeper keyword remove
+
+ICollectionService.Create: reelkeeper collection create
+ICollectionService.CreateSmart: reelkeeper collection smart
+ICollectionService.Rename: reelkeeper collection rename
+ICollectionService.SetRule: reelkeeper collection rule
+ICollectionService.Delete: reelkeeper collection delete
+ICollectionService.Add: reelkeeper collection add
+ICollectionService.Remove: reelkeeper collection remove
+ICollectionService.List: reelkeeper collection list
+ICollectionService.Get: reelkeeper collection show
+ICollectionService.ParseRule: reelkeeper collection smart
+ICollectionService.FormatRule: reelkeeper collection show
+
+ISearchService.Query: reelkeeper list
+ISearchService.Ids: reelkeeper rate
+ISearchService.CountMatches: reelkeeper collection count
+
+INavigationService.FolderTree: reelkeeper folders
+INavigationService.DateTree: reelkeeper dates
+INavigationService.Timeline: reelkeeper timeline
+
+IExportService.ExportJson: reelkeeper export
+
+IXmpService.WriteAsync: reelkeeper xmp write
+IXmpService.ReadAsync: reelkeeper xmp read
+IXmpService.ApplyOnImport: internal  called by the importer for each new clip
+
+ISelectionService.Set: internal  the App's current selection; the CLI passes ids explicitly
+ISelectionService.Clear: internal  the App's current selection; the CLI passes ids explicitly

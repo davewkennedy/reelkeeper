@@ -1,0 +1,39 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Reelkeeper.App.Shell.ViewModels"
+             x:Class="Reelkeeper.App.Shell.Views.FilterBarView"
+             x:DataType="vm:FilterBarViewModel">
+  <Border Classes="bar" BorderThickness="0,0,0,1" Padding="12,8">
+    <StackPanel Spacing="8">
+      <WrapPanel Orientation="Horizontal"><WrapPanel.Styles><Style Selector="WrapPanel > Control"><Setter Property="Margin" Value="0,0,8,6" /></Style></WrapPanel.Styles>
+        <TextBox x:Name="SearchBox" AutomationProperties.Name="Search" Text="{Binding Text}" Watermark="Search names, titles, keywords (Ctrl+F)" Width="300" />
+        <ToggleButton Classes="chip" Content="★ 1+" IsChecked="{Binding MinRating, Converter={x:Static ObjectConverters.Equal}, ConverterParameter=1, Mode=OneWay}" Command="{Binding SetRatingCommand}" CommandParameter="1" />
+        <ToggleButton Classes="chip" Content="★ 3+" IsChecked="{Binding MinRating, Converter={x:Static ObjectConverters.Equal}, ConverterParameter=3, Mode=OneWay}" Command="{Binding SetRatingCommand}" CommandParameter="3" />
+        <ToggleButton Classes="chip" Content="★ 5" IsChecked="{Binding MinRating, Converter={x:Static ObjectConverters.Equal}, ConverterParameter=5, Mode=OneWay}" Command="{Binding SetRatingCommand}" CommandParameter="5" />
+        <Border Width="1" Background="{StaticResource LineBrush}" Margin="4,2" />
+        <ToggleButton Classes="chip" Content="⚑ Picks" IsChecked="{Binding Pick}" />
+        <ToggleButton Classes="chip" Content="✕ Rejects" IsChecked="{Binding Reject}" />
+        <ToggleButton Classes="chip" Content="Unflagged" IsChecked="{Binding Unflagged}" />
+        <Border Width="1" Background="{StaticResource LineBrush}" Margin="4,2" />
+        <ToggleButton Classes="chip" Content="●" Foreground="{StaticResource LabelRedBrush}" IsChecked="{Binding Red}" ToolTip.Tip="Red label" AutomationProperties.Name="Red label" />
+        <ToggleButton Classes="chip" Content="●" Foreground="{StaticResource LabelYellowBrush}" IsChecked="{Binding Yellow}" ToolTip.Tip="Yellow label" AutomationProperties.Name="Yellow label" />
+        <ToggleButton Classes="chip" Content="●" Foreground="{StaticResource LabelGreenBrush}" IsChecked="{Binding Green}" ToolTip.Tip="Green label" AutomationProperties.Name="Green label" />
+        <ToggleButton Classes="chip" Content="●" Foreground="{StaticResource LabelBlueBrush}" IsChecked="{Binding Blue}" ToolTip.Tip="Blue label" AutomationProperties.Name="Blue label" />
+        <ToggleButton Classes="chip" Content="●" Foreground="{StaticResource LabelPurpleBrush}" IsChecked="{Binding Purple}" ToolTip.Tip="Purple label" AutomationProperties.Name="Purple label" />
+        <Button Content="More" Classes="flat" Command="{Binding ToggleMoreCommand}" />
+        <Button Content="Clear" Classes="flat" Command="{Binding ClearCommand}" IsVisible="{Binding HasFilters}" />
+        <TextBlock Text="{Binding CountText}" Classes="muted" VerticalAlignment="Center" />
+      </WrapPanel>
+      <StackPanel Orientation="Horizontal" Spacing="8" IsVisible="{Binding ShowMore}">
+        <TextBlock Text="From" Classes="muted" VerticalAlignment="Center" />
+        <CalendarDatePicker AutomationProperties.Name="From date" SelectedDate="{Binding From}" Width="150" />
+        <TextBlock Text="To" Classes="muted" VerticalAlignment="Center" />
+        <CalendarDatePicker AutomationProperties.Name="To date" SelectedDate="{Binding To}" Width="150" />
+        <TextBlock Text="Camera" Classes="muted" VerticalAlignment="Center" Margin="8,0,0,0" />
+        <TextBox AutomationProperties.Name="Camera" Text="{Binding Camera}" Width="160" />
+        <TextBlock Text="Trip" Classes="muted" VerticalAlignment="Center" Margin="8,0,0,0" />
+        <ComboBox AutomationProperties.Name="Trip" ItemsSource="{Binding Trips}" SelectedItem="{Binding SelectedTrip}" Width="200" />
+      </StackPanel>
+    </StackPanel>
+  </Border>
+</UserControl>

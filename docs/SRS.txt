@@ -1,0 +1,189 @@
+# Project Reelkeeper: Software Requirements Specification (MVP)
+
+**Document:** SRS | **Revision:** A
+**Status:** Draft (team review)
+**Owner:** Hank | **Date:** 2026-11-24
+
+## 1. Introduction
+
+### 1.1 Purpose
+What the Reelkeeper MVP must do, in testable terms. Design lives in the SDD.
+
+### 1.2 Scope
+The Windows desktop MVP described in the Vision (docs/VISION.txt):
+archive and organize video the way Lightroom's Library does for photos,
+plus trips, moments, date navigation and faster tagging. No photo or video
+editing. One user, one machine, local storage.
+
+### 1.3 Definitions
+| Term | Meaning |
+|---|---|
+| Catalog | The user's Reelkeeper database of clips and everything they record about them |
+| Clip | One video file in the catalog |
+| Moment | A span of time inside a clip (start, end) with its own records |
+| Item | A clip or a moment (anything that can be rated, tagged, collected) |
+| Trip | A named group of clips from one outing or event |
+| Smart collection | A saved rule that selects items automatically |
+| Sidecar | A standard XMP file next to a video holding its metadata |
+
+### 1.4 References
+Vision (docs/VISION.txt); SDD (docs/SDD.txt).
+
+## 2. Overall description
+
+### 2.1 Product perspective
+A stand-alone Windows app. All business logic lives in a core that a
+command-line tool and a future hosted service can share.
+
+### 2.2 Users and their goals
+Family archivists, travelers, photographers who shoot video, and
+creators (Vision section 3): know what video they have, organize it, and
+find any clip or moment fast.
+
+### 2.3 Constraints
+Windows 10/11, 64-bit. Video files are never written, moved, renamed or
+deleted. The only file ever written into the user's folders is an XMP
+sidecar, on explicit request (XMP-F-001). Works offline.
+
+### 2.4 Assumptions and dependencies
+Common consumer formats (MP4/MOV with H.264/HEVC, AVI, MKV, MTS).
+
+## 3. Requirements
+
+### 3.1 Catalog and import
+
+| ID | Requirement | Rationale | Source | Priority | Verification |
+|---|---|---|---|---|---|
+| CAT-F-001 | The user shall be able to create, open and switch between catalogs. | Separate libraries (family, work) | Lightroom parity | Must | Test |
+| CAT-F-002 | The user shall be able to import a folder (with its subfolders), adding every supported video it contains to the catalog. | The core way video gets in | Vision 4 | Must | Test |
+| CAT-F-003 | The product shall reference files in place and shall never write, move, rename or delete a video file; date fixes, posters, moments and relocation are catalog-only. | Your files stay yours | Vision principle 1 | Must | Test |
+| CAT-F-004 | Importing the same folder again, or the same drive under a different letter, shall add only new files and shall not duplicate clips; a known file found at a new path shall be offered as a relink. | Safe re-import | User need | Must | Test |
+| CAT-F-005 | Import shall continue past unreadable or unsupported files and report them at the end. | Real libraries are messy | User need | Must | Test |
+| CAT-F-006 | The catalog shall detect clips whose files are missing or moved and show them as missing, and the user shall be able to point a missing folder to its new location. | Drives get reorganized | Lightroom parity | Should | Test |
+| CAT-F-007 | Import shall show progress and remain cancellable. | Large imports take time | User need | Must | Demonstration |
+| CAT-F-008 | The user shall be able to remove clips from the catalog (never from disk), which also removes their moments, trip memberships and collection entries, after a confirmation. | Corrections | Peggy review | Must | Test |
+| CAT-F-009 | When a file changes at the same path, the product shall re-read its information, keep every user record, and flag moments that fall outside the new duration. | Edited files | Peggy review | Must | Test |
+| CAT-F-010 | Clips on a drive that is not connected shall show as offline, not missing, and missing or offline clips shall keep all their records. | Removable drives | Peggy review | Must | Test |
+
+### 3.2 Video information
+
+| ID | Requirement | Rationale | Source | Priority | Verification |
+|---|---|---|---|---|---|
+| META-F-001 | For each clip the product shall record the capture date and time, duration, resolution, frame rate, codec, file size and, where present, camera make/model and GPS location. | Know what you have | Vision 4 | Must | Test |
+| META-F-002 | When a file has no capture date, the product shall use the best available date and show where it came from. | Dates drive organizing | User need | Must | Test |
+| META-F-003 | The user shall be able to correct a clip's capture date and time. | Camera clocks are wrong | Lightroom parity | Should | Test |
+| META-F-004 | The product shall show a clip's information in a metadata panel. | Lightroom parity | Vision 4 | Must | Demonstration |
+| META-F-005 | The user shall be able to shift the capture times of many selected clips by the same amount. | Wrong camera clocks | Peggy review | Should | Test |
+
+### 3.3 Browsing and viewing
+
+| ID | Requirement | Rationale | Source | Priority | Verification |
+|---|---|---|---|---|---|
+| BRW-F-001 | The product shall show the current selection of clips as a grid of thumbnails, each with its duration. | Lightroom's Grid | Vision 4 | Must | Demonstration |
+| BRW-F-002 | Moving the pointer across a thumbnail shall skim through the clip. | Video is time | Vision 4 | Must | Demonstration |
+| BRW-F-003 | The user shall be able to play a clip in a viewer with play/pause, seeking, frame stepping and volume. | Lightroom's Loupe, for video | Vision 4 | Must | Demonstration |
+| BRW-F-004 | The viewer shall show a filmstrip of the current selection for moving between clips. | Lightroom parity | Vision 4 | Must | Demonstration |
+| BRW-F-005 | The user shall be able to choose a clip's poster frame (the frame its thumbnail shows). | The first frame is often blank | User need | Should | Test |
+| BRW-F-006 | With a catalog of 20,000 clips, opening the catalog shall take under 3 s, grid scrolling shall lay out and render each scroll step in under 33 ms (measured CPU-side, headless), and applying a filter shall take under 300 ms. | Big libraries | Vision principle 4 | Must | Test |
+| BRW-F-007 | The user shall be able to sort the grid by capture date, import date, name, duration and rating. | Lightroom parity | Vision 4 | Must | Test |
+
+### 3.4 Organizing
+
+| ID | Requirement | Rationale | Source | Priority | Verification |
+|---|---|---|---|---|---|
+| ORG-F-001 | The user shall be able to give any item a star rating from 0 to 5, a flag (pick, reject or none) and a color label. | Lightroom parity | Vision 4 | Must | Test |
+| ORG-F-002 | The user shall be able to give any item a title and a caption. | Human context | Vision 4 | Must | Test |
+| ORG-F-003 | The user shall be able to add and remove keywords on any item, and keywords shall be hierarchical (e.g. Places > California > Borrego). | Lightroom parity | Vision 4 | Must | Test |
+| ORG-F-004 | Ratings, flags, labels and keywords shall be applicable to many selected items at once. | Fast tagging | Vision 4 | Must | Test |
+| ORG-F-005 | The product shall suggest keywords for the current selection based on its trip, folder and recently used keywords. | Faster tagging | Vision 4 | Should | Test |
+| ORG-F-006 | Ratings, flags and labels shall be settable from the keyboard with single keys. | Lightroom parity | Lightroom parity | Must | Test |
+
+### 3.5 Moments
+
+| ID | Requirement | Rationale | Source | Priority | Verification |
+|---|---|---|---|---|---|
+| MOM-F-001 | In the viewer, the user shall be able to mark a moment by setting its start and end within a clip. | Video is time | Vision 5.1 | Must | Test |
+| MOM-F-002 | A moment shall have its own rating, flag, label, title, caption and keywords. | Records inside a clip | Vision 5.1 | Must | Test |
+| MOM-F-003 | Moments shall appear in the grid, search and collections alongside clips, and opening one shall play from its start. | Find the moment, not the file | Vision 5.1 | Must | Test |
+| MOM-F-004 | The viewer shall show a clip's moments on its timeline. | See what's marked | User need | Must | Demonstration |
+| MOM-F-005 | The user shall be able to edit and delete moments. | Corrections | User need | Must | Test |
+
+### 3.6 Trips
+
+| ID | Requirement | Rationale | Source | Priority | Verification |
+|---|---|---|---|---|---|
+| TRIP-F-001 | The product shall propose trips by grouping clips by capture time (and location, where known). | Organize by trip | Vision 5.2 | Must | Test |
+| TRIP-F-002 | The user shall be able to accept, rename, merge, split and dismiss proposed trips, and create trips by hand. | The user decides | Vision 4 | Must | Test |
+| TRIP-F-003 | Keywords added to a trip shall be applicable to all of its clips in one action. | Faster tagging | Vision 4 | Must | Test |
+| TRIP-F-004 | The user shall be able to browse by trip. | Organize by trip | Vision 4 | Must | Demonstration |
+| TRIP-F-005 | Trip proposals shall never overwrite trips the user has accepted or edited. | Respect the user's work | User need | Must | Test |
+
+### 3.7 Collections and navigation
+
+| ID | Requirement | Rationale | Source | Priority | Verification |
+|---|---|---|---|---|---|
+| COL-F-001 | The user shall be able to browse by folder, reflecting the folders on disk. | Lightroom parity | Vision 4 | Must | Demonstration |
+| COL-F-002 | The user shall be able to create collections and add or remove items. | Lightroom parity | Vision 4 | Must | Test |
+| COL-F-003 | The user shall be able to create smart collections from rules over rating, flag, label, keywords, dates, trip, folder, duration and camera. | Lightroom parity | Vision 4 | Must | Test |
+| COL-F-004 | Smart collections shall update automatically as items change. | Lightroom parity | Vision 4 | Must | Test |
+| DATE-F-001 | The user shall be able to browse the library by date: year, month and day, with counts. | Organize by date | Vision 4 | Must | Demonstration |
+| DATE-F-002 | The product shall show the library on a timeline where clusters of activity are visible. | Date navigation for video | Vision 5 | Should | Demonstration |
+
+### 3.8 Finding
+
+| ID | Requirement | Rationale | Source | Priority | Verification |
+|---|---|---|---|---|---|
+| FIND-F-001 | A filter bar shall filter the current view by text (titles, captions, keywords, file names), attributes (rating, flag, label) and metadata (date, camera, trip, folder). | Lightroom parity | Vision 4 | Must | Test |
+| FIND-F-002 | Filters shall combine, and the result count shall be visible. | Narrowing down | User need | Must | Test |
+| FIND-F-003 | A search across the whole catalog shall return clips and moments. | Find anything | Vision 8 | Must | Test |
+
+### 3.9 Portability
+
+| ID | Requirement | Rationale | Source | Priority | Verification |
+|---|---|---|---|---|---|
+| XMP-F-001 | The user shall be able to write each clip's metadata to a standard XMP sidecar file next to the video, and read it back on import. | No lock-in | Vision 5.4 | Should | Test |
+| XMP-F-002 | The user shall be able to export the catalog's records (clips, moments, trips, keywords, collections) to an open format. | No lock-in | Vision principle 1 | Should | Test |
+
+### 3.10 Non-functional requirements
+
+| ID | Requirement | Rationale | Source | Priority | Verification |
+|---|---|---|---|---|---|
+| ARCH-N-001 | All business logic shall be usable without the user interface, through a command-line tool. | One core, many editions | Vision principle 5 | Must | Test |
+| ARCH-N-002 | Catalog storage and media processing shall be replaceable without changing the business logic. | Future hosts (server, other platforms) | Vision principle 5 | Must | Inspection |
+| NF-N-001 | The product shall work fully offline and send nothing over the network. | Privacy | Vision principle 1 | Must | Test |
+| NF-N-002 | A crash or power loss during any operation shall not corrupt the catalog (verified by killing the process at random points, including inside transactions; power loss is covered by SQLite WAL durability). | Years of work live there | User need | Must | Test |
+| NF-N-003 | Importing 1,000 clips shall make them browsable with thumbnails (skim strips may still be generating) within 5 minutes on the reference PC (the team's GTX 1650 Windows 10 PC). | Success target | Vision 8 | Should | Test |
+| NF-N-004 | The product shall install with a standard Windows installer and include everything it needs to play and read video. | Anyone can use it | Vision 1 | Must | Demonstration |
+| NF-N-005 | Every screen shall be usable by keyboard and readable by a screen reader. | Anyone can use it | User need | Should | Inspection |
+| NF-N-006 | Only one program at a time shall be able to change a catalog; a second one shall be refused or opened read-only, with a clear message. | Catalog safety | Peggy review | Must | Test |
+| NF-N-007 | The product shall back up the catalog on request and always before upgrading its format, and shall refuse to open a catalog made by a newer version. | Catalog safety | Peggy review | Must | Test |
+| NF-N-008 | The product shall refuse to create or open a catalog on a network share, and warn when it is inside a cloud-synced folder. | Catalog safety | Peggy review | Must | Test |
+
+## 4. Traceability
+
+Each requirement ID is verified by checks named <tool>:<ID>, where tool
+is unit, integ, ui (Avalonia.Headless), cli, perf, static or manual.
+test-all prints CHECK lines, a CHECKS-DONE sentinel and a
+requirement-to-result table; a requirement with no check is MISSING,
+which counts as FAIL. docs/TRACE.txt lists, for every requirement ID,
+the tools that must check it (e.g. "CAT-F-004: integ, cli"; manual rows
+"manual"); an ID in this SRS that is absent from TRACE.txt is itself a
+FAIL. "Demonstration" requirements get a ui check where
+headless testing can cover them; the rest have a dated entry in
+tools/records/manual-evidence.txt, one line per entry:
+"ID | YYYY-MM-DD | commit | by | PASS or FAIL | note", accepted only when
+its commit is an ancestor of the commit under test. Perf results print
+the machine's CPU and RAM. The run of record uses a clean checkout.
+
+## 5. Open items
+
+| Item | Owner | Due |
+|---|---|---|
+| Trip grouping defaults (time gap, distance) to be confirmed in use | David | After MVP |
+| Name and trademark check before any public showing | Hank | Before release |
+
+## 6. Revision history
+
+| Rev | Date | Summary | Approved by |
+|---|---|---|---|
+| A | 2026-11-24 | Initial draft; team review folded in (CAT-F-008..010, META-F-005, NF-N-006..008, measurable BRW-F-006 / NF-N-003) | (pending) |

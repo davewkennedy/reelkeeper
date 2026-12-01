@@ -1,0 +1,9 @@
+<!-- Reelkeeper.Testing: shared fakes for every test project (FakeClock, FakeFileSystem, FakeMediaProbe). -->
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\Reelkeeper.Core\Reelkeeper.Core.csproj" />
+  </ItemGroup>
+</Project>

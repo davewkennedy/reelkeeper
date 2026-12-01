@@ -1,0 +1,13 @@
+<!-- Reelkeeper.Media: IMediaProbe / IThumbnailer / IPreviewQueue / IPreviewStore over ffprobe/ffmpeg
+     processes (owner: Dale; SDD 4.3, 4.11). -->
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <RootNamespace>Reelkeeper.Media</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Reelkeeper.Core\Reelkeeper.Core.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="Reelkeeper.Media.Tests" />
+  </ItemGroup>
+</Project>

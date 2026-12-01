@@ -1,0 +1,33 @@
+THIRD-PARTY NOTICES
+
+Reelkeeper's own source code is under the MIT License (see LICENSE). It uses
+the components below, each under its own license. No third-party binaries
+are committed to this repository; NuGet restores the libraries, and the
+installer bundles FFmpeg from a separately downloaded LGPL build.
+
+Component                    Used for                     License
+---------------------------  ---------------------------  -------------------
+Avalonia UI                  the desktop user interface   MIT
+CommunityToolkit.Mvvm        view models                  MIT
+Microsoft.Data.Sqlite        the catalog database         MIT
+  (SQLite, SQLitePCLRaw)                                  public domain /
+                                                          Apache-2.0
+Microsoft.Extensions.        composition                  MIT
+  DependencyInjection
+Velopack                     the Windows installer        MIT
+LibVLCSharp,                 video playback               LGPL-2.1-or-later
+  LibVLCSharp.Avalonia
+LibVLC (VideoLAN.LibVLC.     video playback (native)      LGPL-2.1-or-later
+  Windows)
+FFmpeg / ffprobe             reading metadata, thumbnails,  LGPL-2.1-or-later
+                             exact paused frames          (LGPL build only)
+xUnit (tests only)           the test suite               Apache-2.0
+
+LGPL COMPONENTS (LibVLC, LibVLCSharp, FFmpeg)
+These are used as separate, unmodified libraries and programs: LibVLC is
+loaded as shared libraries, and FFmpeg runs as its own process. You may
+replace them with your own builds of the same versions. Their source code is
+available from https://code.videolan.org/videolan/vlc,
+https://github.com/videolan/libvlcsharp and https://ffmpeg.org/download.html.
+The installer uses an LGPL-only FFmpeg build (no GPL or non-free parts) and
+LibVLC's plugins without network access modules.

@@ -1,0 +1,94 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:Reelkeeper.App.Shell.ViewModels"
+        xmlns:v="using:Reelkeeper.App.Shell.Views"
+        x:Class="Reelkeeper.App.Shell.Views.MainWindow"
+        x:DataType="vm:MainWindowViewModel"
+        Title="{Binding WindowTitle}" Width="1500" Height="920" MinWidth="1000" MinHeight="600"
+        WindowStartupLocation="CenterScreen">
+  <Grid RowDefinitions="Auto,Auto,*,Auto">
+
+    <!-- Top bar: catalog, import, mode switch, sort and size -->
+    <Border Grid.Row="0" Classes="bar" BorderThickness="0,0,0,1" Padding="12,8">
+      <Grid ColumnDefinitions="Auto,*,Auto,*,Auto">
+        <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="10">
+          <TextBlock Text="Reelkeeper" FontSize="16" FontWeight="Bold" Foreground="{StaticResource AccentBrush}" VerticalAlignment="Center" />
+          <Button Content="{Binding CatalogName, FallbackValue='Catalog'}" Classes="flat" ToolTip.Tip="Catalog: create, open, switch">
+            <Button.Flyout>
+              <MenuFlyout Placement="BottomEdgeAlignedLeft">
+                <MenuItem Header="New catalog..." Command="{Binding NewCatalogCommand}" InputGesture="Ctrl+N" />
+                <MenuItem Header="Open catalog..." Command="{Binding OpenCatalogCommand}" InputGesture="Ctrl+O" />
+                <Separator />
+                <MenuItem Header="Import folder..." Command="{Binding ImportCommand}" InputGesture="Ctrl+I" />
+                <MenuItem Header="Check files..." Command="{Binding CheckFilesCommand}" />
+                <MenuItem Header="Add selection to collection..." Command="{Binding AddToCollectionCommand}" InputGesture="Ctrl+B" />
+                <MenuItem Header="Shift capture time of selection..." Command="{Binding ShiftTimeCommand}" />
+                <MenuItem Header="Remove selection from catalog..." Command="{Binding RemoveSelectedCommand}" InputGesture="Ctrl+Delete" />
+                <Separator />
+                <MenuItem Header="About Reelkeeper" Command="{Binding AboutCommand}" />
+              </MenuFlyout>
+            </Button.Flyout>
+          </Button>
+          <Button Content="Import" Classes="accent" Command="{Binding ImportCommand}" IsEnabled="{Binding HasCatalog}" ToolTip.Tip="Import a folder of video (Ctrl+I)" />
+        </StackPanel>
+
+        <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="4" IsVisible="{Binding HasCatalog}">
+          <ToggleButton Classes="chip" Content="Grid" IsChecked="{Binding IsGridMode, Mode=OneWay}" Command="{Binding ShowGridCommand}" ToolTip.Tip="Grid (G)" />
+          <ToggleButton Classes="chip" Content="Viewer" IsChecked="{Binding IsViewerMode, Mode=OneWay}" Command="{Binding ShowViewerCommand}" IsEnabled="{Binding HasViewer}" ToolTip.Tip="Viewer (E)" />
+          <ToggleButton Classes="chip" Content="Timeline" IsChecked="{Binding IsTimelineMode, Mode=OneWay}" Command="{Binding ShowTimelineCommand}" IsVisible="{Binding HasTimeline}" ToolTip.Tip="Timeline" />
+        </StackPanel>
+
+        <StackPanel Grid.Column="4" Orientation="Horizontal" Spacing="8" IsVisible="{Binding ShowGridTools}">
+          <TextBlock Text="Sort" Classes="muted" VerticalAlignment="Center" />
+          <ComboBox AutomationProperties.Name="Sort by" ItemsSource="{Binding Grid.SortChoices}" SelectedItem="{Binding Grid.SortChoice}" Width="140">
+            <ComboBox.ItemTemplate><DataTemplate x:DataType="vm:SortChoice"><TextBlock Text="{Binding Name}" /></DataTemplate></ComboBox.ItemTemplate>
+          </ComboBox>
+          <ToggleButton Classes="chip" Content="Reverse order" IsChecked="{Binding Grid.SortDescending}" ToolTip.Tip="Reverse the order" />
+          <TextBlock Text="Size" Classes="muted" VerticalAlignment="Center" Margin="8,0,0,0" />
+          <Slider AutomationProperties.Name="Thumbnail size" Minimum="140" Maximum="420" Width="120" Value="{Binding Grid.TileSize}" VerticalAlignment="Center" />
+        </StackPanel>
+      </Grid>
+    </Border>
+
+    <Border Grid.Row="1" Background="#3B2519" BorderBrush="{StaticResource AccentBrush}" BorderThickness="0,0,0,1" Padding="12,6" IsVisible="{Binding IsReadOnly}">
+      <TextBlock Text="{Binding ReadOnlyText}" TextWrapping="Wrap" />
+    </Border>
+
+    <!-- Body -->
+    <Grid Grid.Row="2" IsVisible="{Binding HasCatalog}" ColumnDefinitions="Auto,Auto,*,Auto,Auto">
+      <Border Grid.Column="0" Classes="panel" Width="272" IsVisible="{Binding LeftPanelVisible}" BorderBrush="{StaticResource LineBrush}" BorderThickness="0,0,1,0">
+        <ContentControl Content="{Binding Left}" />
+      </Border>
+      <GridSplitter Grid.Column="1" Width="0" IsVisible="False" />
+
+      <Grid Grid.Column="2" RowDefinitions="Auto,*,Auto">
+        <ContentControl Grid.Row="0" Content="{Binding Filter}" IsVisible="{Binding IsGridMode}" />
+        <ContentControl Grid.Row="1" Content="{Binding CenterContent}" />
+        <Border Grid.Row="2" Classes="bar" BorderThickness="0,1,0,0" Height="104" IsVisible="{Binding IsViewerMode}">
+          <ContentControl Content="{Binding Filmstrip}" />
+        </Border>
+      </Grid>
+
+      <GridSplitter Grid.Column="3" Width="0" IsVisible="False" />
+      <Border Grid.Column="4" Classes="panel" Width="320" BorderBrush="{StaticResource LineBrush}" BorderThickness="1,0,0,0">
+        <Panel>
+          <ContentControl Content="{Binding RightPanel}" />
+          <TextBlock Text="Metadata and keywords appear here" Classes="faint" HorizontalAlignment="Center" VerticalAlignment="Center" IsVisible="{Binding RightPanel, Converter={x:Static ObjectConverters.IsNull}}" />
+        </Panel>
+      </Border>
+    </Grid>
+
+    <ContentControl Grid.Row="2" Content="{Binding Start}" IsVisible="{Binding !HasCatalog}" />
+
+    <!-- Status strip (below the centre slot: nothing is ever drawn over the video) -->
+    <Border Grid.Row="3" Classes="bar" BorderThickness="0,1,0,0" Padding="12,5">
+      <Grid ColumnDefinitions="*,Auto">
+        <StackPanel Orientation="Horizontal" Spacing="12">
+          <TextBlock Text="{Binding ScopeText}" Classes="muted" />
+          <TextBlock Text="{Binding SelectionText}" Classes="muted" />
+        </StackPanel>
+        <TextBlock Grid.Column="1" Text="{Binding Notice}" Foreground="{StaticResource AccentBrush}" />
+      </Grid>
+    </Border>
+  </Grid>
+</Window>

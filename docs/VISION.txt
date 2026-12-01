@@ -1,0 +1,131 @@
+# Project Reelkeeper: Vision
+
+**Document:** VISION (DocFile number assigned when it enters a document
+control system) | **Revision:** A | **Status:** Draft, for David's review
+**Owner:** Hank | **Date:** 2026-11-24
+
+## 1. Summary
+
+Reelkeeper is a video archive and organizer for anyone with a lot of video:
+the archiving half of Lightroom (its Library), rebuilt for video, plus
+better ways to tag, categorize and find clips by date, trip, place and
+the moments inside them. It doesn't edit photos or video. It catalogs,
+organizes and finds. A Windows desktop app, free and open source (MIT).
+
+## 2. The problem
+
+Photographers have had mature tools for decades: catalogs, keywords,
+ratings, collections, and rich, standard metadata in every file. Video has
+none of that in practice:
+
+- Video files carry little standard metadata. Often there's a date,
+  sometimes GPS, rarely anything human (who, what, why).
+- A video is a span of time, not a moment. The part you care about is
+  often 12 seconds inside a 4-minute clip, and file-level records can't
+  point at it.
+- Video piles up across phones, cameras, drives and years with no single
+  inventory.
+
+So people rely on memory: which drive, which year, which of forty clips
+from that trip. It works until it doesn't. Video editors manage the clips
+of a project, not a lifetime's archive; photo tools treat video as a
+second-class file.
+
+## 3. Who it's for
+
+| Persona | Who they are | What they need most |
+|---|---|---|
+| Family archivist | Years of phone and camera video of family life | Find "the kids at the beach that summer" in seconds |
+| Traveler / outdoors | Trips with phone, action camera, drone footage | Everything from a trip together, by day and place |
+| Photographer who shoots video | Already organizes stills in Lightroom | The same workflow and habits, for video |
+| Semi-pro / creator | Large libraries of B-roll and raw footage | Find usable shots fast; rate, flag, tag moments |
+
+## 4. What the product does
+
+**Archive (as close to Lightroom's Library as reasonable):**
+- A catalog of the user's video. Import adds folders; files stay where
+  they are (referenced in place) and are never modified.
+- Reads what the files do contain: date and time, duration, resolution,
+  frame rate, codec, camera, GPS.
+- Grid of thumbnails with duration, skimming by hovering; a player view
+  with a filmstrip.
+- Ratings (stars), flags (pick/reject), color labels, titles, captions and
+  hierarchical keywords.
+- Folders, collections, and smart collections (saved rules).
+- A filter bar and a metadata panel.
+
+**Organize better than Lightroom:**
+- **Trips (events):** Reelkeeper proposes trips from the dates and places of
+  clips (e.g. four days of clips with gaps either side, all around one
+  area); the user confirms, names, merges or splits them. Tags on a trip
+  can apply to its clips.
+- **Moments:** mark a span inside a clip (1:32-1:45) and give it its own
+  title, keywords and rating. Moments appear in search and collections
+  just like clips.
+- **Date navigation for video:** a calendar and timeline of the library,
+  not only a folder tree.
+- **Faster tagging:** bulk tagging, suggested keywords (from the trip,
+  folder and recent use), and keyword inheritance.
+
+## 5. What makes it different
+
+1. Moments: records inside a clip, not just on the file.
+2. Trips as a first-class, automatically proposed way to organize.
+3. A photographer's workflow (Lightroom-like) for video, not an editor's.
+4. The user's files stay theirs: referenced in place, never modified, with
+   optional standard XMP sidecar files so metadata isn't locked in.
+
+## 6. Scope
+
+### 6.1 In scope (MVP)
+Everything in section 4, on Windows, for one user on one machine, with
+local storage.
+
+### 6.2 Out of scope (and why)
+- Photo or video editing: other tools do that well; Reelkeeper archives.
+- Automatic understanding (speech transcription, scene detection, visual
+  search): valuable, but it comes after the archive works (later rounds).
+- Maps, face recognition: later; faces raise privacy questions.
+- Multiple users, sync: later, on the same core.
+
+### 6.3 Later
+Transcription and search by what was said; scene detection; visual
+search ("beach, dog, sunset"); maps; people; mobile import; sync; Mac.
+
+## 7. Principles
+
+1. **Your files stay yours.** Never write, move, rename or delete a video
+   file. The only thing ever written beside a video is a metadata sidecar,
+   and only when the user asks. Metadata can always be exported.
+2. **Familiar first.** Where Lightroom has a good answer, use the same
+   workflow, so photographers feel at home. Our own visual design and
+   names, though: we follow how it works, not how it looks.
+3. **Video is time.** Every feature asks: does this work for moments, not
+   just files?
+4. **Fast with big libraries.** Tens of thousands of clips must stay
+   responsive.
+5. **One core, many editions.** The business logic lives in a core
+   library that the desktop app, a CLI and a future service all share.
+
+## 8. Success
+
+- Import 1,000 clips and browse them as thumbnails within minutes.
+- Find a known clip or moment in under 30 seconds by date, trip, keyword
+  or rating.
+- Tag a whole trip (100+ clips) in under 2 minutes.
+- A Lightroom user finds the basic workflow without instructions.
+
+## 9. Risks and open questions
+
+| Item | Notes | Owner |
+|---|---|---|
+| Name | Renamed from the working name "Darkroom" (2026-12-01), which an established photo and video app uses; "Reelkeeper" had no conflicts in a web and trademark search | Hank |
+| Direction | 2026-12-01: a free, open source project (MIT); no patents, no paid edition | David |
+| Codecs | Phones, action cams and drones use many formats (HEVC, 10-bit, VFR); playback and thumbnails must cope | Team |
+| Performance | Thumbnails and skimming for tens of thousands of clips | Team |
+
+## 10. Revision history
+
+| Rev | Date | Summary | Approved by |
+|---|---|---|---|
+| A | 2026-11-24 | Initial draft | (pending David) |

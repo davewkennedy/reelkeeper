@@ -1,0 +1,13 @@
+<!-- Core-dependent test helpers (Boomhauer): a synthetic catalog of any size built straight through the store.
+     Used by Reelkeeper.Perf.Tests and Reelkeeper.E2e.Tests (crash tests). -->
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <IsPackable>false</IsPackable>
+    <IsTestProject>false</IsTestProject>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\Reelkeeper.Core\Reelkeeper.Core.csproj" />
+    <ProjectReference Include="..\..\src\Reelkeeper.Catalog\Reelkeeper.Catalog.csproj" />
+    <ProjectReference Include="..\Reelkeeper.Testing\Reelkeeper.Testing.csproj" />
+  </ItemGroup>
+</Project>

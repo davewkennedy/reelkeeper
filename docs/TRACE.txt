@@ -1,0 +1,108 @@
+# Reelkeeper: requirement-to-check traceability (owner: Boomhauer)
+#
+# One line per SRS requirement id: the tools that must each pass a check
+# named <tool>:<ID> before the requirement counts as verified (SRS 4).
+# tools/test-all reads this file. A requirement with a tool listed here and
+# no passing check for it is MISSING, which is a FAIL. An SRS id absent
+# from this file is a FAIL; an id here that is not in the SRS is a FAIL.
+#
+# Tools:
+#   unit    xUnit on Core/Catalog with a temp SQLite catalog and fakes
+#   integ   xUnit on the real FFmpeg and the READ-ONLY fixture copy, with
+#           the byte-for-byte receipt (SDD 4.13); crash and process tests
+#   ui      Avalonia.Headless flows on Reelkeeper.App
+#   cli     end-to-end runs of Reelkeeper.Cli (exit codes, --json)
+#   perf    measurements (synthetic 20k catalog, 1,000 fixture clips)
+#   static  scans of the source and assemblies
+#   receipt test-all's own byte-for-byte receipt of the read-only fixture
+#           copy, taken before the first tool and after the last, over the
+#           WHOLE run (SHA-256, size, mtime, attributes, file list)
+#   manual  a dated entry in tools/records/manual-evidence.txt
+#
+# Notes on what the checks must cover (reviews by Hank and Peggy):
+#   CAT-F-003 static: no write-mode File.Open/FileStream, File.Move/Delete/
+#     Replace/SetLastWriteTime/SetAttributes in src/, except the XMP writer
+#     and the catalog folder.
+#   NF-N-001 integ: includes REAL playback (LibVLC, null video output) while
+#     the process's TCP/UDP endpoints are watched; any non-loopback endpoint
+#     fails, loopback ones are listed.
+#   NF-N-002 cli: Ctrl+C during a CLI import (exit 130, integrity_check ok).
+#   NF-N-002 static: the crash-hook symbol is in no built Reelkeeper assembly
+#     (hooks exist only in a -p:ReelkeeperTestHooks=true build; Peggy).
+#   NF-N-006 integ/ui: a real two-process lock test, and the App opening a
+#     catalog read-only with its message.
+#   ARCH-N-001 static: every public Core service operation maps to a CLI
+#     command.
+#   MOM-F-001 manual: John's real-player measurement: the paused picture is
+#     the exact frame (0 frames off) and playing marks are within 2 frames
+#     (see the evidence entry).
+#
+# Catalog and import
+CAT-F-001: unit, cli
+CAT-F-002: integ, cli
+CAT-F-003: integ, static, receipt
+CAT-F-004: unit, integ, cli
+CAT-F-005: integ, cli
+CAT-F-006: unit, integ
+CAT-F-007: ui, cli
+CAT-F-008: unit, cli
+CAT-F-009: unit, integ
+CAT-F-010: unit, integ
+# Video information
+META-F-001: unit, integ
+META-F-002: unit, integ
+META-F-003: unit, cli
+META-F-004: ui
+META-F-005: unit, cli
+# Browsing and viewing
+BRW-F-001: ui
+BRW-F-002: ui
+BRW-F-003: ui, manual
+BRW-F-004: ui
+BRW-F-005: unit, integ
+BRW-F-006: perf
+BRW-F-007: unit, cli
+# Organizing
+ORG-F-001: unit, cli
+ORG-F-002: unit, cli
+ORG-F-003: unit, cli
+ORG-F-004: unit, cli
+ORG-F-005: unit, cli
+ORG-F-006: ui
+# Moments
+MOM-F-001: unit, ui, manual
+MOM-F-002: unit, cli
+MOM-F-003: unit, ui
+MOM-F-004: ui
+MOM-F-005: unit, cli
+# Trips
+TRIP-F-001: unit, integ
+TRIP-F-002: unit, cli
+TRIP-F-003: unit, cli
+TRIP-F-004: ui
+TRIP-F-005: unit, cli
+# Collections and navigation
+COL-F-001: unit, ui
+COL-F-002: unit, cli
+COL-F-003: unit, cli
+COL-F-004: unit
+DATE-F-001: unit, ui
+DATE-F-002: ui
+# Finding
+FIND-F-001: unit, cli
+FIND-F-002: unit, ui
+FIND-F-003: unit, cli
+# Portability
+XMP-F-001: unit, integ
+XMP-F-002: unit, cli
+# Non-functional
+ARCH-N-001: cli, static
+ARCH-N-002: static
+NF-N-001: static, integ
+NF-N-002: integ, cli, static
+NF-N-003: perf
+NF-N-004: manual
+NF-N-005: static, manual
+NF-N-006: unit, cli, integ, ui
+NF-N-007: unit, cli
+NF-N-008: unit, cli

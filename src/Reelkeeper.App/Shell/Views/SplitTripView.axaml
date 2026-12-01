@@ -1,0 +1,19 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Reelkeeper.App.Shell.ViewModels"
+             x:Class="Reelkeeper.App.Shell.Views.SplitTripView"
+             x:DataType="vm:SplitTripViewModel">
+  <StackPanel Margin="24" Spacing="12">
+    <TextBlock Text="{Binding Heading}" Classes="title" TextWrapping="Wrap" />
+    <TextBlock Text="{Binding Range}" Classes="muted" />
+    <TextBlock Text="Clips captured at or after this time move to a new trip." TextWrapping="Wrap" />
+    <StackPanel Orientation="Horizontal" Spacing="10">
+      <CalendarDatePicker SelectedDate="{Binding Date}" AutomationProperties.Name="Split date" Width="170" />
+      <TimePicker SelectedTime="{Binding Time}" AutomationProperties.Name="Split time" />
+    </StackPanel>
+    <StackPanel Orientation="Horizontal" Spacing="10" HorizontalAlignment="Right">
+      <Button Content="Cancel" Command="{Binding CancelCommand}" />
+      <Button Content="Split" Classes="accent" Command="{Binding SplitCommand}" />
+    </StackPanel>
+  </StackPanel>
+</UserControl>

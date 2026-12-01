@@ -1,0 +1,28 @@
+<!-- The library timeline (DATE-F-002): the centre slot's Timeline mode.
+     Owner: John Redcorn. -->
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Reelkeeper.App.Viewer.ViewModels"
+             xmlns:c="using:Reelkeeper.App.Viewer.Controls"
+             x:Class="Reelkeeper.App.Viewer.Views.DateTimelineView"
+             x:DataType="vm:DateTimelineViewModel">
+  <DockPanel Margin="16">
+    <StackPanel DockPanel.Dock="Top" Spacing="6" Margin="0,0,0,10">
+      <TextBlock Classes="title" Text="Timeline" />
+      <TextBlock Classes="muted" Text="{Binding Summary}" />
+      <StackPanel Orientation="Horizontal" Spacing="6">
+        <TextBlock Classes="muted" Text="Bars per" VerticalAlignment="Center" />
+        <Button Content="Day" Command="{Binding ZoomDaysCommand}" AutomationProperties.Name="One bar per day" />
+        <Button Content="Week" Command="{Binding ZoomWeeksCommand}" AutomationProperties.Name="One bar per week" />
+        <Button Content="Month" Command="{Binding ZoomMonthsCommand}" AutomationProperties.Name="One bar per month" />
+        <Button Content="Clear dates" Command="{Binding ClearDatesCommand}" Margin="16,0,0,0" AutomationProperties.Name="Clear the date filter" />
+      </StackPanel>
+    </StackPanel>
+    <TextBlock DockPanel.Dock="Bottom" Text="{Binding HoverText}" Margin="0,8,0,0" />
+    <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled">
+      <c:DateTimelineChart x:Name="Chart" Buckets="{Binding Buckets}" MaxCount="{Binding MaxCount}"
+                           SelectedFrom="{Binding SelectedFrom}" SelectedTo="{Binding SelectedTo}"
+                           HorizontalAlignment="Left" />
+    </ScrollViewer>
+  </DockPanel>
+</UserControl>

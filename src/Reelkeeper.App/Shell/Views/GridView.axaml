@@ -1,0 +1,39 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Reelkeeper.App.Shell.ViewModels"
+             xmlns:c="using:Reelkeeper.App.Controls"
+             x:Class="Reelkeeper.App.Shell.Views.GridView"
+             x:DataType="vm:GridViewModel" Focusable="True">
+  <Grid>
+    <Grid.ContextMenu>
+      <ContextMenu>
+        <MenuItem Header="Open in viewer" Click="OnOpenViewer" />
+        <MenuItem Header="Add to collection..." Click="OnAddToCollection" />
+        <MenuItem Header="Color label">
+          <MenuItem Header="Red (6)" Tag="Red" Click="OnLabel" />
+          <MenuItem Header="Yellow (7)" Tag="Yellow" Click="OnLabel" />
+          <MenuItem Header="Green (8)" Tag="Green" Click="OnLabel" />
+          <MenuItem Header="Blue (9)" Tag="Blue" Click="OnLabel" />
+          <MenuItem Header="Purple" Tag="Purple" Click="OnLabel" />
+          <MenuItem Header="No label" Tag="None" Click="OnLabel" />
+        </MenuItem>
+        <MenuItem Header="Shift capture time..." Click="OnShiftTime" />
+        <MenuItem Header="Remove from catalog..." Click="OnRemove" />
+      </ContextMenu>
+    </Grid.ContextMenu>
+    <ScrollViewer x:Name="Scroller" HorizontalScrollBarVisibility="Disabled">
+      <ItemsControl x:Name="RowsControl" ItemsSource="{Binding Rows}" Margin="14,14,14,2">
+        <ItemsControl.ItemsPanel>
+          <ItemsPanelTemplate><VirtualizingStackPanel /></ItemsPanelTemplate>
+        </ItemsControl.ItemsPanel>
+        <ItemsControl.ItemTemplate>
+          <DataTemplate x:DataType="vm:GridRow"><c:TileRow /></DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+    </ScrollViewer>
+    <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" Spacing="6" IsVisible="{Binding !Total}">
+      <TextBlock Text="Nothing here" Classes="title" HorizontalAlignment="Center" />
+      <TextBlock Text="Change the filters, pick another folder, or import some video." Classes="muted" />
+    </StackPanel>
+  </Grid>
+</UserControl>

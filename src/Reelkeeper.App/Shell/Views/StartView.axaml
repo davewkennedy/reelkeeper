@@ -1,0 +1,47 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Reelkeeper.App.Shell.ViewModels"
+             xmlns:core="using:Reelkeeper.Core.Model"
+             x:Class="Reelkeeper.App.Shell.Views.StartView"
+             x:DataType="vm:StartViewModel">
+  <Grid ColumnDefinitions="*,Auto,*">
+    <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="18" Width="520">
+      <TextBlock Text="Reelkeeper" FontSize="34" FontWeight="Bold" Foreground="{StaticResource AccentBrush}" />
+      <TextBlock Text="Your video archive. Import once, find anything later." Classes="muted" />
+
+      <Border Classes="card">
+        <StackPanel Spacing="10">
+          <TextBlock Text="NEW CATALOG" Classes="section" />
+          <TextBox AutomationProperties.Name="Catalog name" Text="{Binding NewName}" Watermark="Catalog name" />
+          <Grid ColumnDefinitions="*,Auto">
+            <TextBox AutomationProperties.Name="Catalog folder" Text="{Binding NewFolder}" Watermark="Folder for the catalog" />
+            <Button Grid.Column="1" Content="Browse..." Command="{Binding BrowseFolderCommand}" Margin="8,0,0,0" />
+          </Grid>
+          <Button Content="Create catalog" Classes="accent" Command="{Binding CreateCommand}" HorizontalAlignment="Right" />
+        </StackPanel>
+      </Border>
+
+      <Border Classes="card">
+        <StackPanel Spacing="8">
+          <TextBlock Text="OPEN" Classes="section" />
+          <Button Content="Open a catalog file..." Command="{Binding OpenFileCommand}" />
+          <ItemsControl ItemsSource="{Binding Recent}" IsVisible="{Binding HasRecent}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="x:String">
+                <Button Classes="flat" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left"
+                        Command="{Binding $parent[UserControl].((vm:StartViewModel)DataContext).OpenRecentCommand}" CommandParameter="{Binding}">
+                  <StackPanel>
+                    <TextBlock Text="{Binding}" />
+                    
+                  </StackPanel>
+                </Button>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </StackPanel>
+      </Border>
+
+      <TextBlock Text="{Binding Error}" Foreground="{StaticResource DangerBrush}" TextWrapping="Wrap" />
+    </StackPanel>
+  </Grid>
+</UserControl>

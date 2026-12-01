@@ -1,0 +1,31 @@
+<!-- Reelkeeper.App: the Avalonia desktop UI (shell: Bobby; Viewer/: John Redcorn). Calls Core services only (SDD 2). -->
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
+    <RootNamespace>Reelkeeper.App</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Avalonia" />
+    <PackageReference Include="Avalonia.Desktop" />
+    <PackageReference Include="Avalonia.Themes.Fluent" />
+    <PackageReference Include="Avalonia.Fonts.Inter" />
+    <PackageReference Include="Avalonia.Diagnostics" Condition="'$(Configuration)' == 'Debug'" />
+    <PackageReference Include="CommunityToolkit.Mvvm" />
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection" />
+    <PackageReference Include="LibVLCSharp" />
+    <PackageReference Include="LibVLCSharp.Avalonia" />
+    <PackageReference Include="VideoLAN.LibVLC.Windows" />
+    <PackageReference Include="Velopack" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Reelkeeper.Core\Reelkeeper.Core.csproj" />
+    <ProjectReference Include="..\Reelkeeper.Catalog\Reelkeeper.Catalog.csproj" />
+    <ProjectReference Include="..\Reelkeeper.Media\Reelkeeper.Media.csproj" />
+    <ProjectReference Include="..\Reelkeeper.Hosting\Reelkeeper.Hosting.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="Reelkeeper.App.Tests" />
+  </ItemGroup>
+</Project>

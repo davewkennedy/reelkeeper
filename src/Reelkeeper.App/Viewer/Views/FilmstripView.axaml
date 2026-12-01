@@ -1,0 +1,36 @@
+<!-- The filmstrip (BRW-F-004): the current view along the bottom in Viewer
+     mode. Owner: John Redcorn. -->
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Reelkeeper.App.Viewer.ViewModels"
+             x:Class="Reelkeeper.App.Viewer.Views.FilmstripView"
+             x:DataType="vm:FilmstripViewModel">
+  <DockPanel Margin="8,4">
+    <TextBlock DockPanel.Dock="Right" Text="{Binding PositionText}" Classes="muted" VerticalAlignment="Center" Margin="8,0,4,0" />
+    <ListBox x:Name="Strip" ItemsSource="{Binding Items}" SelectedItem="{Binding Active, Mode=OneWay}"
+             ScrollViewer.HorizontalScrollBarVisibility="Auto" ScrollViewer.VerticalScrollBarVisibility="Disabled"
+             Background="Transparent" AutomationProperties.Name="Filmstrip: the items of the current view">
+      <ListBox.ItemsPanel>
+        <ItemsPanelTemplate><StackPanel Orientation="Horizontal" /></ItemsPanelTemplate>
+      </ListBox.ItemsPanel>
+      <ListBox.ItemTemplate>
+        <DataTemplate x:DataType="vm:FilmstripItem">
+          <Panel Width="128" Height="76" ToolTip.Tip="{Binding Caption}" AutomationProperties.Name="{Binding AccessibleName}">
+            <Border Background="{DynamicResource Bg3Brush}" CornerRadius="3" ClipToBounds="True">
+              <Image Source="{Binding Thumbnail}" Stretch="UniformToFill" />
+            </Border>
+            <Border IsVisible="{Binding IsActive}" BorderBrush="{DynamicResource AccentBrush}" BorderThickness="2" CornerRadius="3" />
+            <Border Background="#B0000000" CornerRadius="2" Padding="4,1" Margin="3"
+                    HorizontalAlignment="Right" VerticalAlignment="Bottom">
+              <TextBlock Text="{Binding DurationText}" FontSize="11" Foreground="White" />
+            </Border>
+            <Border IsVisible="{Binding IsMoment}" Background="#B0000000" CornerRadius="2" Padding="4,1" Margin="3"
+                    HorizontalAlignment="Left" VerticalAlignment="Bottom">
+              <TextBlock Text="◷ moment" FontSize="11" Foreground="White" />
+            </Border>
+          </Panel>
+        </DataTemplate>
+      </ListBox.ItemTemplate>
+    </ListBox>
+  </DockPanel>
+</UserControl>

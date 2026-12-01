@@ -1,0 +1,36 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Reelkeeper.App.Shell.ViewModels"
+             x:Class="Reelkeeper.App.Shell.Views.FilesCheckView"
+             x:DataType="vm:FilesCheckViewModel" Width="640">
+  <StackPanel Margin="24" Spacing="12">
+    <TextBlock Text="Check files" Classes="title" />
+    <ProgressBar IsIndeterminate="True" IsVisible="{Binding Working}" />
+    <TextBlock Text="{Binding Summary}" TextWrapping="Wrap" />
+    <ScrollViewer MaxHeight="320" IsVisible="{Binding HasGroups}">
+      <ItemsControl ItemsSource="{Binding Groups}">
+        <ItemsControl.ItemTemplate>
+          <DataTemplate x:DataType="vm:FileGroup">
+            <Border Classes="card" Margin="0,0,0,8" Padding="12">
+              <Grid ColumnDefinitions="*,Auto">
+                <StackPanel Spacing="3">
+                  <TextBlock Text="{Binding Title}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                  <TextBlock Text="{Binding CountText}" Foreground="{StaticResource AccentBrush}" />
+                  <TextBlock Text="{Binding Detail}" Classes="muted" TextWrapping="Wrap" />
+                  <TextBlock Text="{Binding Sample}" Classes="faint" FontSize="11" TextWrapping="Wrap" />
+                </StackPanel>
+                <Button Grid.Column="1" Content="Locate folder..." VerticalAlignment="Top" IsVisible="{Binding CanLocate}"
+                        Command="{Binding $parent[UserControl].((vm:FilesCheckViewModel)DataContext).LocateCommand}" CommandParameter="{Binding}" />
+              </Grid>
+            </Border>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+    </ScrollViewer>
+    <TextBlock Text="{Binding Note}" Foreground="{StaticResource AccentBrush}" TextWrapping="Wrap" />
+    <StackPanel Orientation="Horizontal" Spacing="10" HorizontalAlignment="Right">
+      <Button Content="Check again" Command="{Binding RecheckCommand}" />
+      <Button Content="Close" Classes="accent" Command="{Binding CloseDialogCommand}" />
+    </StackPanel>
+  </StackPanel>
+</UserControl>

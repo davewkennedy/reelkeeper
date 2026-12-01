@@ -1,0 +1,53 @@
+# <Product name>: Vision
+
+**Document:** <number> | **Revision:** <A>
+**Status:** Draft / In review / Approved
+**Owner:** <name> | **Date:** <YYYY-MM-DD>
+
+## 1. Summary
+
+One paragraph: what the product is, for whom, and why it matters.
+
+## 2. The problem
+
+What people struggle with today, in their words where possible. What they
+use now and where it falls short.
+
+## 3. Who it's for
+
+| Persona | Who they are | What they need most |
+|---|---|---|
+| <name> | <one line> | <one line> |
+
+## 4. What the product does
+
+The core capabilities, in plain language (no design detail).
+
+## 5. What makes it different
+
+The few things that set it apart from existing tools.
+
+## 6. Scope
+
+### 6.1 In scope (this release)
+### 6.2 Out of scope (and why)
+### 6.3 Later
+
+## 7. Principles
+
+The rules of thumb that guide decisions (e.g. "your files stay yours").
+
+## 8. Success
+
+How we will know it works: measurable outcomes.
+
+## 9. Risks and open questions
+
+| Item | Notes | Owner |
+|---|---|---|
+
+## 10. Revision history
+
+| Rev | Date | Summary | Approved by |
+|---|---|---|---|
+| A | <date> | Initial release | <name> |

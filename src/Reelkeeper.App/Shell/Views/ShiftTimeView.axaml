@@ -1,0 +1,25 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Reelkeeper.App.Shell.ViewModels"
+             x:Class="Reelkeeper.App.Shell.Views.ShiftTimeView"
+             x:DataType="vm:ShiftTimeViewModel">
+  <StackPanel Margin="24" Spacing="14">
+    <TextBlock Text="Shift capture time" Classes="title" />
+    <TextBlock Text="Use this when a camera clock was wrong. The same amount is added to every selected clip. The video files are not changed." Classes="muted" TextWrapping="Wrap" />
+    <StackPanel Orientation="Horizontal" Spacing="8">
+      <ToggleButton Classes="chip" Content="Later" IsChecked="{Binding Later}" AutomationProperties.Name="Move later" />
+      <ToggleButton Classes="chip" Content="Earlier" IsChecked="{Binding !Later}" AutomationProperties.Name="Move earlier" />
+    </StackPanel>
+    <Grid ColumnDefinitions="*,*,*,*" ColumnSpacing="8">
+      <StackPanel Spacing="4"><TextBlock Text="Days" Classes="muted" /><NumericUpDown Minimum="0" Maximum="36500" Value="{Binding Days}" FormatString="0" AutomationProperties.Name="Days" /></StackPanel>
+      <StackPanel Grid.Column="1" Spacing="4"><TextBlock Text="Hours" Classes="muted" /><NumericUpDown Minimum="0" Maximum="23" Value="{Binding Hours}" FormatString="0" AutomationProperties.Name="Hours" /></StackPanel>
+      <StackPanel Grid.Column="2" Spacing="4"><TextBlock Text="Minutes" Classes="muted" /><NumericUpDown Minimum="0" Maximum="59" Value="{Binding Minutes}" FormatString="0" AutomationProperties.Name="Minutes" /></StackPanel>
+      <StackPanel Grid.Column="3" Spacing="4"><TextBlock Text="Seconds" Classes="muted" /><NumericUpDown Minimum="0" Maximum="59" Value="{Binding Seconds}" FormatString="0" AutomationProperties.Name="Seconds" /></StackPanel>
+    </Grid>
+    <TextBlock Text="{Binding Summary}" Foreground="{StaticResource AccentBrush}" TextWrapping="Wrap" />
+    <StackPanel Orientation="Horizontal" Spacing="10" HorizontalAlignment="Right">
+      <Button Content="Cancel" Command="{Binding CancelCommand}" />
+      <Button Content="Apply" Classes="accent" Command="{Binding ApplyCommand}" />
+    </StackPanel>
+  </StackPanel>
+</UserControl>

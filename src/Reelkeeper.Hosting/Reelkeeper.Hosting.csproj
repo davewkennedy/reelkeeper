@@ -1,0 +1,19 @@
+<!-- Reelkeeper.Hosting: the one wiring shared by the App and the CLI (owner: Bill): AddReelkeeper(),
+     the Windows file system (volume ids, path normalization) and the system clock. -->
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <RootNamespace>Reelkeeper.Hosting</RootNamespace>
+    <AllowUnsafeBlocks>false</AllowUnsafeBlocks>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Reelkeeper.Core\Reelkeeper.Core.csproj" />
+    <ProjectReference Include="..\Reelkeeper.Catalog\Reelkeeper.Catalog.csproj" />
+    <ProjectReference Include="..\Reelkeeper.Media\Reelkeeper.Media.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="Reelkeeper.Hosting.Tests" />
+  </ItemGroup>
+</Project>

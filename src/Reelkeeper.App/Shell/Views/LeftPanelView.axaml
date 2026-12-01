@@ -1,0 +1,129 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Reelkeeper.App.Shell.ViewModels"
+             x:Class="Reelkeeper.App.Shell.Views.LeftPanelView"
+             x:DataType="vm:LeftPanelViewModel">
+  <ScrollViewer>
+    <StackPanel Margin="10,12" Spacing="14">
+
+      <StackPanel Spacing="4">
+        <TextBlock Text="CATALOG" Classes="section" Margin="6,0" />
+        <ItemsControl ItemsSource="{Binding CatalogItems}">
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="vm:NavItem">
+              <Button Classes="flat" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" Padding="6,5"
+                      Command="{Binding $parent[UserControl].((vm:LeftPanelViewModel)DataContext).ChooseItemCommand}" CommandParameter="{Binding}">
+                <Grid ColumnDefinitions="22,*,Auto">
+                  <TextBlock Text="{Binding Glyph}" Foreground="{StaticResource AccentBrush}" />
+                  <TextBlock Grid.Column="1" Text="{Binding Name}" />
+                  <TextBlock Grid.Column="2" Text="{Binding CountText}" Classes="faint" />
+                </Grid>
+              </Button>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+      </StackPanel>
+
+      <StackPanel Spacing="4">
+        <Grid ColumnDefinitions="*,Auto,Auto" Margin="6,0">
+          <TextBlock Text="TRIPS" Classes="section" VerticalAlignment="Center" />
+          <Button Grid.Column="1" Content="Accept all" Classes="accent" FontSize="11" Padding="8,2" Margin="0,0,6,0" IsVisible="{Binding HasProposed}" Command="{Binding AcceptAllProposedCommand}" AutomationProperties.Name="Accept all proposed trips" />
+          <Button Grid.Column="2" Content="+ New from selection" Classes="flat" FontSize="11" Padding="6,2" Command="{Binding NewTripFromSelectionCommand}" AutomationProperties.Name="New trip from selection" />
+        </Grid>
+        <ItemsControl ItemsSource="{Binding Trips}">
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="vm:NavItem">
+              <StackPanel>
+                <Button Classes="flat" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" Padding="6,4"
+                        Command="{Binding $parent[UserControl].((vm:LeftPanelViewModel)DataContext).ChooseItemCommand}" CommandParameter="{Binding}">
+                  <Button.ContextMenu>
+                    <ContextMenu>
+                      <MenuItem Header="Accept trip" Command="{Binding $parent[UserControl].((vm:LeftPanelViewModel)DataContext).AcceptTripCommand}" CommandParameter="{Binding}" IsVisible="{Binding IsProposed}" />
+                      <MenuItem Header="Rename..." Command="{Binding $parent[UserControl].((vm:LeftPanelViewModel)DataContext).RenameTripCommand}" CommandParameter="{Binding}" />
+                      <MenuItem Header="Merge with other trips..." Command="{Binding $parent[UserControl].((vm:LeftPanelViewModel)DataContext).MergeTripCommand}" CommandParameter="{Binding}" />
+                      <MenuItem Header="Split at a time..." Command="{Binding $parent[UserControl].((vm:LeftPanelViewModel)DataContext).SplitTripCommand}" CommandParameter="{Binding}" />
+                      <Separator />
+                      <MenuItem Header="Dismiss" Command="{Binding $parent[UserControl].((vm:LeftPanelViewModel)DataContext).DismissTripCommand}" CommandParameter="{Binding}" />
+                    </ContextMenu>
+                  </Button.ContextMenu>
+                  <Grid ColumnDefinitions="22,*,Auto">
+                    <TextBlock Text="{Binding Glyph}" Foreground="{StaticResource AccentBrush}" VerticalAlignment="Center" />
+                    <StackPanel Grid.Column="1">
+                      <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
+                      <TextBlock Text="{Binding Detail}" Classes="faint" FontSize="11" />
+                    </StackPanel>
+                    <TextBlock Grid.Column="2" Text="{Binding CountText}" Classes="faint" VerticalAlignment="Center" />
+                  </Grid>
+                </Button>
+                <StackPanel Orientation="Horizontal" Spacing="6" Margin="28,0,0,4" IsVisible="{Binding HasNewClips}">
+                  <TextBlock Text="{Binding NewClipsText}" Classes="muted" FontSize="11" VerticalAlignment="Center" />
+                  <Button Content="Add?" Classes="accent" FontSize="11" Padding="8,2"
+                          Command="{Binding $parent[UserControl].((vm:LeftPanelViewModel)DataContext).AddNewClipsCommand}" CommandParameter="{Binding}" />
+                </StackPanel>
+              </StackPanel>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+      </StackPanel>
+
+      <StackPanel Spacing="4">
+        <TextBlock Text="DATES" Classes="section" Margin="6,0" />
+        <TreeView AutomationProperties.Name="Dates" ItemsSource="{Binding Dates}" SelectedItem="{Binding SelectedDate}" Background="Transparent" MaxHeight="300">
+          <TreeView.ItemTemplate>
+            <TreeDataTemplate ItemsSource="{Binding Children}" x:DataType="vm:NavNode">
+              <Grid ColumnDefinitions="*,Auto" Width="210">
+                <TextBlock Text="{Binding Name}" />
+                <TextBlock Grid.Column="1" Text="{Binding CountText}" Classes="faint" />
+              </Grid>
+            </TreeDataTemplate>
+          </TreeView.ItemTemplate>
+        </TreeView>
+      </StackPanel>
+
+      <StackPanel Spacing="4">
+        <TextBlock Text="FOLDERS" Classes="section" Margin="6,0" />
+        <TreeView AutomationProperties.Name="Folders" ItemsSource="{Binding Folders}" SelectedItem="{Binding SelectedFolder}" Background="Transparent" MaxHeight="300">
+          <TreeView.ItemTemplate>
+            <TreeDataTemplate ItemsSource="{Binding Children}" x:DataType="vm:NavNode">
+              <Grid ColumnDefinitions="*,Auto" Width="210">
+                <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Tip}" />
+                <TextBlock Grid.Column="1" Text="{Binding CountText}" Classes="faint" />
+              </Grid>
+            </TreeDataTemplate>
+          </TreeView.ItemTemplate>
+        </TreeView>
+      </StackPanel>
+
+      <StackPanel Spacing="4">
+        <Grid ColumnDefinitions="*,Auto,Auto" Margin="6,0">
+          <TextBlock Text="COLLECTIONS" Classes="section" VerticalAlignment="Center" />
+          <Button Grid.Column="1" Content="+ New" Classes="flat" FontSize="11" Padding="6,2" Command="{Binding NewCollectionCommand}" AutomationProperties.Name="New collection" />
+          <Button Grid.Column="2" Content="+ Smart" Classes="flat" FontSize="11" Padding="6,2" Command="{Binding NewSmartCollectionCommand}" AutomationProperties.Name="New smart collection" />
+        </Grid>
+        <ItemsControl ItemsSource="{Binding Collections}">
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="vm:NavItem">
+              <Button Classes="flat" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" Padding="6,5"
+                      Command="{Binding $parent[UserControl].((vm:LeftPanelViewModel)DataContext).ChooseItemCommand}" CommandParameter="{Binding}">
+                <Button.ContextMenu>
+                  <ContextMenu>
+                    <MenuItem Header="Edit rule..." IsVisible="{Binding IsSmart}" Command="{Binding $parent[UserControl].((vm:LeftPanelViewModel)DataContext).EditCollectionRuleCommand}" CommandParameter="{Binding}" />
+                    <MenuItem Header="Rename..." Command="{Binding $parent[UserControl].((vm:LeftPanelViewModel)DataContext).RenameCollectionCommand}" CommandParameter="{Binding}" />
+                    <Separator />
+                    <MenuItem Header="Delete..." Command="{Binding $parent[UserControl].((vm:LeftPanelViewModel)DataContext).DeleteCollectionCommand}" CommandParameter="{Binding}" />
+                  </ContextMenu>
+                </Button.ContextMenu>
+                <Grid ColumnDefinitions="22,*,Auto">
+                  <TextBlock Text="{Binding Glyph}" Foreground="{StaticResource AccentBrush}" />
+                  <TextBlock Grid.Column="1" Text="{Binding Name}" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Warning}" />
+                  <TextBlock Grid.Column="2" Text="{Binding CountText}" Classes="faint" />
+                </Grid>
+              </Button>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+      </StackPanel>
+
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

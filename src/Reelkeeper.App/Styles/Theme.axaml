@@ -1,0 +1,80 @@
+<Styles xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <!-- Reelkeeper's own look (owner: Bobby): a warm, dark "safelight" palette, flat panels, one amber accent. -->
+  <Styles.Resources>
+    <Color x:Key="SystemAccentColor">#E8793A</Color>
+    <Color x:Key="SystemAccentColorLight1">#F0925B</Color>
+    <Color x:Key="SystemAccentColorLight2">#F5A97C</Color>
+    <Color x:Key="SystemAccentColorDark1">#C9622C</Color>
+    <Color x:Key="SystemAccentColorDark2">#A64F22</Color>
+
+    <SolidColorBrush x:Key="Bg0Brush" Color="#12100E" />
+    <SolidColorBrush x:Key="Bg1Brush" Color="#1A1714" />
+    <SolidColorBrush x:Key="Bg2Brush" Color="#241F1B" />
+    <SolidColorBrush x:Key="Bg3Brush" Color="#2E2822" />
+    <SolidColorBrush x:Key="LineBrush" Color="#38322B" />
+    <SolidColorBrush x:Key="TextBrush" Color="#EEE8E0" />
+    <SolidColorBrush x:Key="MutedBrush" Color="#A59B8F" />
+    <SolidColorBrush x:Key="FaintBrush" Color="#746C62" />
+    <SolidColorBrush x:Key="AccentBrush" Color="#E8793A" />
+    <SolidColorBrush x:Key="AccentSoftBrush" Color="#3B2519" />
+    <SolidColorBrush x:Key="DangerBrush" Color="#E5584F" />
+    <SolidColorBrush x:Key="LabelRedBrush" Color="#E5484D" />
+    <SolidColorBrush x:Key="LabelYellowBrush" Color="#F2C94C" />
+    <SolidColorBrush x:Key="LabelGreenBrush" Color="#46A758" />
+    <SolidColorBrush x:Key="LabelBlueBrush" Color="#3E8EDE" />
+    <SolidColorBrush x:Key="LabelPurpleBrush" Color="#9B5DE5" />
+  </Styles.Resources>
+
+  <Style Selector="Window">
+    <Setter Property="Background" Value="{StaticResource Bg0Brush}" />
+    <Setter Property="Foreground" Value="{StaticResource TextBrush}" />
+    <Setter Property="FontFamily" Value="Inter, Segoe UI, sans-serif" />
+    <Setter Property="FontSize" Value="13" />
+  </Style>
+  <Style Selector="TextBlock.muted"><Setter Property="Foreground" Value="{StaticResource MutedBrush}" /></Style>
+  <Style Selector="TextBlock.faint"><Setter Property="Foreground" Value="{StaticResource FaintBrush}" /></Style>
+  <Style Selector="TextBlock.section">
+    <Setter Property="FontSize" Value="11" /><Setter Property="FontWeight" Value="SemiBold" />
+    <Setter Property="Foreground" Value="{StaticResource MutedBrush}" /><Setter Property="LetterSpacing" Value="1.2" />
+  </Style>
+  <Style Selector="TextBlock.title"><Setter Property="FontSize" Value="22" /><Setter Property="FontWeight" Value="SemiBold" /></Style>
+
+  <Style Selector="Border.panel"><Setter Property="Background" Value="{StaticResource Bg1Brush}" /></Style>
+  <Style Selector="Border.bar"><Setter Property="Background" Value="{StaticResource Bg1Brush}" /><Setter Property="BorderBrush" Value="{StaticResource LineBrush}" /></Style>
+  <Style Selector="Border.card">
+    <Setter Property="Background" Value="{StaticResource Bg2Brush}" /><Setter Property="BorderBrush" Value="{StaticResource LineBrush}" />
+    <Setter Property="BorderThickness" Value="1" /><Setter Property="CornerRadius" Value="10" /><Setter Property="Padding" Value="16" />
+  </Style>
+
+  <Style Selector="Button">
+    <Setter Property="Background" Value="{StaticResource Bg2Brush}" /><Setter Property="BorderBrush" Value="{StaticResource LineBrush}" />
+    <Setter Property="BorderThickness" Value="1" /><Setter Property="CornerRadius" Value="7" /><Setter Property="Padding" Value="12,6" />
+    <Setter Property="Foreground" Value="{StaticResource TextBrush}" />
+  </Style>
+  <Style Selector="Button:pointerover /template/ ContentPresenter#PART_ContentPresenter"><Setter Property="Background" Value="{StaticResource Bg3Brush}" /></Style>
+  <Style Selector="Button.accent"><Setter Property="Background" Value="{StaticResource AccentBrush}" /><Setter Property="BorderBrush" Value="{StaticResource AccentBrush}" /><Setter Property="Foreground" Value="#1A0F08" /><Setter Property="FontWeight" Value="SemiBold" /></Style>
+  <Style Selector="Button.accent:pointerover /template/ ContentPresenter#PART_ContentPresenter"><Setter Property="Background" Value="#F0925B" /></Style>
+  <Style Selector="Button.flat"><Setter Property="Background" Value="Transparent" /><Setter Property="BorderThickness" Value="0" /></Style>
+  <Style Selector="Button.icon"><Setter Property="Padding" Value="0" /><Setter Property="Width" Value="32" /><Setter Property="Height" Value="32" /><Setter Property="HorizontalContentAlignment" Value="Center" /></Style>
+
+  <Style Selector="ToggleButton.chip">
+    <Setter Property="Background" Value="Transparent" /><Setter Property="BorderBrush" Value="{StaticResource LineBrush}" /><Setter Property="BorderThickness" Value="1" />
+    <Setter Property="CornerRadius" Value="12" /><Setter Property="Padding" Value="10,3" /><Setter Property="MinHeight" Value="26" /><Setter Property="FontSize" Value="12" />
+    <Setter Property="Foreground" Value="{StaticResource MutedBrush}" />
+  </Style>
+  <Style Selector="ToggleButton.chip:checked /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{StaticResource AccentSoftBrush}" /><Setter Property="BorderBrush" Value="{StaticResource AccentBrush}" /><Setter Property="TextElement.Foreground" Value="{StaticResource TextBrush}" />
+  </Style>
+  <Style Selector="ToggleButton.chip:pointerover /template/ ContentPresenter#PART_ContentPresenter"><Setter Property="Background" Value="{StaticResource Bg2Brush}" /></Style>
+
+  <Style Selector="TextBox">
+    <Setter Property="Background" Value="{StaticResource Bg0Brush}" /><Setter Property="BorderBrush" Value="{StaticResource LineBrush}" />
+    <Setter Property="CornerRadius" Value="7" /><Setter Property="MinHeight" Value="30" />
+  </Style>
+  <Style Selector="ComboBox"><Setter Property="Background" Value="{StaticResource Bg0Brush}" /><Setter Property="BorderBrush" Value="{StaticResource LineBrush}" /><Setter Property="CornerRadius" Value="7" /></Style>
+
+  <Style Selector="TreeViewItem"><Setter Property="Padding" Value="0" /><Setter Property="MinHeight" Value="26" /></Style>
+  <Style Selector="ListBoxItem"><Setter Property="Padding" Value="8,5" /><Setter Property="CornerRadius" Value="6" /></Style>
+  <Style Selector="ScrollViewer"><Setter Property="AllowAutoHide" Value="True" /></Style>
+  <Style Selector="GridSplitter"><Setter Property="Background" Value="{StaticResource LineBrush}" /></Style>
+</Styles>

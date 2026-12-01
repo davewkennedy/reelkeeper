@@ -1,0 +1,20 @@
+<!-- Reelkeeper.Cli: every core operation from the command line (owner: Joseph; ARCH-N-001, SDD 4.12/4.13). -->
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <AssemblyName>reelkeeper</AssemblyName>
+    <RootNamespace>Reelkeeper.Cli</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Reelkeeper.Core\Reelkeeper.Core.csproj" />
+    <ProjectReference Include="..\Reelkeeper.Catalog\Reelkeeper.Catalog.csproj" />
+    <ProjectReference Include="..\Reelkeeper.Media\Reelkeeper.Media.csproj" />
+    <ProjectReference Include="..\Reelkeeper.Hosting\Reelkeeper.Hosting.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="Reelkeeper.Cli.Tests" />
+  </ItemGroup>
+</Project>

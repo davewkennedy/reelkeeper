@@ -1,0 +1,10 @@
+<!-- Reelkeeper.Core: domain model, services, interfaces. References nothing but the
+     .NET base library (SDD 2, ARCH-N-002): no UI, no SQLite, no FFmpeg types. -->
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <RootNamespace>Reelkeeper.Core</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="Reelkeeper.Core.Tests" />
+  </ItemGroup>
+</Project>

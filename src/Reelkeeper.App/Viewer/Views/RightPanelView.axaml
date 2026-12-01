@@ -1,0 +1,118 @@
+<!-- Right panel: metadata (META-F-003/004, ORG-F-001/002) and keywords
+     (ORG-F-003..005). Owner: John Redcorn. -->
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Reelkeeper.App.Viewer.ViewModels"
+             xmlns:core="using:Reelkeeper.Core.Model"
+             x:Class="Reelkeeper.App.Viewer.Views.RightPanelView"
+             x:DataType="vm:RightPanelViewModel">
+  <ScrollViewer HorizontalScrollBarVisibility="Disabled">
+    <StackPanel Margin="12" Spacing="10">
+      <!-- ============ Metadata ============ -->
+      <StackPanel DataContext="{Binding Metadata}" x:DataType="vm:MetadataPanelViewModel" Spacing="8">
+        <TextBlock Classes="section" Text="Metadata" />
+        <TextBlock Text="{Binding Heading}" TextWrapping="Wrap" FontWeight="SemiBold" />
+        <StackPanel IsVisible="{Binding HasItems}" Spacing="8">
+          <TextBlock Classes="muted" Text="Title" />
+          <TextBox x:Name="TitleBox" Text="{Binding Title}" Watermark="{Binding TitleHint}"
+                   AutomationProperties.Name="Title" />
+          <TextBlock Classes="muted" Text="Caption" />
+          <TextBox x:Name="CaptionBox" Text="{Binding Caption}" Watermark="{Binding CaptionHint}" AcceptsReturn="True"
+                   TextWrapping="Wrap" MinHeight="56" AutomationProperties.Name="Caption" />
+
+          <DockPanel>
+            <TextBlock Classes="muted" Text="Rating" Width="56" VerticalAlignment="Center" />
+            <TextBlock Text="{Binding RatingText}" VerticalAlignment="Center" Margin="0,0,8,0" />
+          </DockPanel>
+          <StackPanel Orientation="Horizontal" Spacing="4">
+            <Button Content="0" Command="{Binding SetRatingCommand}" CommandParameter="0" AutomationProperties.Name="No stars" />
+            <Button Content="1" Command="{Binding SetRatingCommand}" CommandParameter="1" AutomationProperties.Name="1 star" />
+            <Button Content="2" Command="{Binding SetRatingCommand}" CommandParameter="2" AutomationProperties.Name="2 stars" />
+            <Button Content="3" Command="{Binding SetRatingCommand}" CommandParameter="3" AutomationProperties.Name="3 stars" />
+            <Button Content="4" Command="{Binding SetRatingCommand}" CommandParameter="4" AutomationProperties.Name="4 stars" />
+            <Button Content="5" Command="{Binding SetRatingCommand}" CommandParameter="5" AutomationProperties.Name="5 stars" />
+          </StackPanel>
+          <DockPanel>
+            <TextBlock Classes="muted" Text="Flag" Width="56" VerticalAlignment="Center" />
+            <TextBlock Text="{Binding FlagText}" VerticalAlignment="Center" />
+          </DockPanel>
+          <StackPanel Orientation="Horizontal" Spacing="4">
+            <Button Content="Pick" Command="{Binding SetFlagCommand}" CommandParameter="{x:Static core:Flag.Pick}" AutomationProperties.Name="Flag as pick" />
+            <Button Content="Reject" Command="{Binding SetFlagCommand}" CommandParameter="{x:Static core:Flag.Reject}" AutomationProperties.Name="Flag as reject" />
+            <Button Content="None" Command="{Binding SetFlagCommand}" CommandParameter="{x:Static core:Flag.None}" AutomationProperties.Name="Remove flag" />
+          </StackPanel>
+          <DockPanel>
+            <TextBlock Classes="muted" Text="Label" Width="56" VerticalAlignment="Center" />
+            <TextBlock Text="{Binding LabelText}" VerticalAlignment="Center" />
+          </DockPanel>
+          <StackPanel Orientation="Horizontal" Spacing="4">
+            <Button Command="{Binding SetLabelCommand}" CommandParameter="{x:Static core:ColorLabel.Red}" AutomationProperties.Name="Red label" Width="26" Height="22" Background="{DynamicResource LabelRedBrush}" ToolTip.Tip="Red (6)" />
+            <Button Command="{Binding SetLabelCommand}" CommandParameter="{x:Static core:ColorLabel.Yellow}" AutomationProperties.Name="Yellow label" Width="26" Height="22" Background="{DynamicResource LabelYellowBrush}" ToolTip.Tip="Yellow (7)" />
+            <Button Command="{Binding SetLabelCommand}" CommandParameter="{x:Static core:ColorLabel.Green}" AutomationProperties.Name="Green label" Width="26" Height="22" Background="{DynamicResource LabelGreenBrush}" ToolTip.Tip="Green (8)" />
+            <Button Command="{Binding SetLabelCommand}" CommandParameter="{x:Static core:ColorLabel.Blue}" AutomationProperties.Name="Blue label" Width="26" Height="22" Background="{DynamicResource LabelBlueBrush}" ToolTip.Tip="Blue (9)" />
+            <Button Command="{Binding SetLabelCommand}" CommandParameter="{x:Static core:ColorLabel.Purple}" AutomationProperties.Name="Purple label" Width="26" Height="22" Background="{DynamicResource LabelPurpleBrush}" ToolTip.Tip="Purple" />
+            <Button Content="None" Command="{Binding SetLabelCommand}" CommandParameter="{x:Static core:ColorLabel.None}" AutomationProperties.Name="Remove label" />
+          </StackPanel>
+
+          <ItemsControl ItemsSource="{Binding Info}" Margin="0,6,0,0">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="vm:InfoRow">
+                <Grid ColumnDefinitions="96,*" Margin="0,1">
+                  <TextBlock Classes="muted" Text="{Binding Label}" />
+                  <SelectableTextBlock Grid.Column="1" Text="{Binding Value}" TextWrapping="Wrap" />
+                </Grid>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+
+          <StackPanel IsVisible="{Binding CanEditCaptureTime}" Spacing="4" Margin="0,6,0,0">
+            <TextBlock Classes="muted" Text="Correct the capture time (local, yyyy-MM-dd HH:mm:ss; offset optional)" TextWrapping="Wrap" />
+            <StackPanel Orientation="Horizontal" Spacing="4">
+              <TextBox Text="{Binding CaptureText}" Width="160" AutomationProperties.Name="Capture time" />
+              <TextBox Text="{Binding OffsetText}" Width="70" Watermark="+02:00" AutomationProperties.Name="UTC offset" />
+              <Button Content="Set" Command="{Binding ApplyCaptureTimeCommand}" AutomationProperties.Name="Set capture time" />
+            </StackPanel>
+          </StackPanel>
+          <TextBlock Text="{Binding Message}" IsVisible="{Binding Message, Converter={x:Static ObjectConverters.IsNotNull}}" TextWrapping="Wrap" />
+        </StackPanel>
+      </StackPanel>
+
+      <!-- ============ Keywords ============ -->
+      <StackPanel DataContext="{Binding Keywords}" x:DataType="vm:KeywordPanelViewModel" Spacing="6" IsVisible="{Binding HasItems}">
+        <TextBlock Classes="section" Text="Keywords" Margin="0,8,0,0" />
+        <DockPanel>
+          <Button DockPanel.Dock="Right" Content="Add" Command="{Binding AddCommand}" Margin="4,0,0,0" AutomationProperties.Name="Add keyword" />
+          <TextBox x:Name="KeywordBox" Text="{Binding NewKeyword}" Watermark="Places > California > Borrego"
+                   AutomationProperties.Name="New keyword" />
+        </DockPanel>
+        <ItemsControl ItemsSource="{Binding Keywords}">
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="vm:KeywordRow">
+              <DockPanel Margin="0,1">
+                <Button DockPanel.Dock="Right" Content="✕" Padding="6,0"
+                        Command="{Binding $parent[ItemsControl].((vm:KeywordPanelViewModel)DataContext).RemoveCommand}"
+                        CommandParameter="{Binding}" AutomationProperties.Name="Remove keyword" ToolTip.Tip="Remove from the selection" />
+                <TextBlock DockPanel.Dock="Right" Text="{Binding CountText}" Classes="muted" Margin="6,0" VerticalAlignment="Center" />
+                <TextBlock Text="{Binding FullPath}" TextWrapping="Wrap" VerticalAlignment="Center" />
+              </DockPanel>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+        <TextBlock Classes="muted" Text="Suggested" IsVisible="{Binding HasSuggestions}" />
+        <ItemsControl ItemsSource="{Binding Suggestions}">
+          <ItemsControl.ItemsPanel>
+            <ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate>
+          </ItemsControl.ItemsPanel>
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="core:KeywordInfo">
+              <Button Content="{Binding Name}" ToolTip.Tip="{Binding FullPath}" Margin="0,0,4,4" Padding="8,2"
+                      Command="{Binding $parent[ItemsControl].((vm:KeywordPanelViewModel)DataContext).AddSuggestionCommand}"
+                      CommandParameter="{Binding}" AutomationProperties.Name="{Binding FullPath, StringFormat='Add keyword {0}'}" />
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+        <TextBlock Text="{Binding Message}" IsVisible="{Binding Message, Converter={x:Static ObjectConverters.IsNotNull}}" TextWrapping="Wrap" />
+      </StackPanel>
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

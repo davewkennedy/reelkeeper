@@ -1,0 +1,43 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Reelkeeper.App.Shell.ViewModels"
+             x:Class="Reelkeeper.App.Shell.Views.SmartRuleEditorView"
+             x:DataType="vm:SmartRuleEditorViewModel" Width="720">
+  <StackPanel Margin="24" Spacing="14">
+    <TextBlock Text="{Binding Heading}" Classes="title" />
+    <TextBox Text="{Binding Name}" Watermark="Collection name" AutomationProperties.Name="Collection name" />
+
+    <StackPanel Orientation="Horizontal" Spacing="8">
+      <TextBlock Text="Match" VerticalAlignment="Center" />
+      <ToggleButton Classes="chip" Content="all" IsChecked="{Binding MatchAll}" AutomationProperties.Name="Match all of the rules" />
+      <ToggleButton Classes="chip" Content="any" IsChecked="{Binding !MatchAll}" AutomationProperties.Name="Match any of the rules" />
+      <TextBlock Text="of the following" VerticalAlignment="Center" />
+    </StackPanel>
+
+    <ItemsControl ItemsSource="{Binding Rows}">
+      <ItemsControl.ItemTemplate>
+        <DataTemplate x:DataType="vm:RuleRowViewModel">
+          <Grid ColumnDefinitions="170,170,*,Auto" ColumnSpacing="8" Margin="0,3">
+            <ComboBox ItemsSource="{x:Static vm:RuleRowViewModel.Fields}" SelectedItem="{Binding Field}" HorizontalAlignment="Stretch" AutomationProperties.Name="Rule field" />
+            <ComboBox Grid.Column="1" ItemsSource="{Binding Ops}" SelectedItem="{Binding Op}" HorizontalAlignment="Stretch" AutomationProperties.Name="Rule operator" />
+            <Grid Grid.Column="2" ColumnDefinitions="*,Auto,*" ColumnSpacing="8">
+              <ComboBox ItemsSource="{Binding Choices}" SelectedItem="{Binding Choice}" IsVisible="{Binding HasChoices}" HorizontalAlignment="Stretch" AutomationProperties.Name="Rule value" />
+              <TextBox Text="{Binding Value}" Watermark="{Binding Hint}" IsVisible="{Binding HasText}" AutomationProperties.Name="Rule value" />
+              <TextBlock Grid.Column="1" Text="and" VerticalAlignment="Center" IsVisible="{Binding HasSecond}" />
+              <TextBox Grid.Column="2" Text="{Binding Value2}" Watermark="{Binding Hint}" IsVisible="{Binding HasSecond}" AutomationProperties.Name="Second rule value" />
+            </Grid>
+            <Button Grid.Column="3" Content="-" Classes="icon" Command="{Binding RemoveMeCommand}" AutomationProperties.Name="Remove this rule" />
+          </Grid>
+        </DataTemplate>
+      </ItemsControl.ItemTemplate>
+    </ItemsControl>
+
+    <Button Content="+ Add a rule" Classes="flat" HorizontalAlignment="Left" Command="{Binding AddRowCommand}" />
+    <TextBlock Text="{Binding CountText}" Classes="faint" />
+    <TextBlock Text="{Binding Error}" Foreground="{StaticResource DangerBrush}" TextWrapping="Wrap" />
+    <StackPanel Orientation="Horizontal" Spacing="10" HorizontalAlignment="Right">
+      <Button Content="Cancel" Command="{Binding CancelCommand}" />
+      <Button Content="Save" Classes="accent" Command="{Binding SaveCommand}" />
+    </StackPanel>
+  </StackPanel>
+</UserControl>

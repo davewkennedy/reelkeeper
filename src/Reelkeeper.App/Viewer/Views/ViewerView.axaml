@@ -1,0 +1,113 @@
+<!-- The viewer (BRW-F-003/005, MOM-F-001..005, SDD 4.12). The LibVLC video
+     is a native window in VideoHost: nothing is placed over it; the timeline,
+     transport and moments sit below. Owner: John Redcorn. -->
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Reelkeeper.App.Viewer.ViewModels"
+             xmlns:c="using:Reelkeeper.App.Viewer.Controls"
+             x:Class="Reelkeeper.App.Viewer.Views.ViewerView"
+             x:DataType="vm:ViewerViewModel"
+             Focusable="True">
+  <Grid RowDefinitions="*,Auto,Auto,Auto">
+    <!-- Video (native surface) or the missing-file state -->
+    <Panel Grid.Row="0" Background="Black">
+      <Panel x:Name="VideoHost" IsVisible="{Binding ShowVideo}" />
+      <!-- While paused: the exact frame at the mark position, decoded by FFmpeg (MOM-F-001).
+           Dimmed while the frame for a new position is still decoding. -->
+      <Image x:Name="PausedImage" IsVisible="{Binding ShowPausedPicture}" Stretch="Uniform"
+             Opacity="{Binding PausedPicturePending, Converter={x:Static c:PendingOpacity.Instance}}"
+             AutomationProperties.Name="Paused frame" />
+      <StackPanel IsVisible="{Binding IsMissing}" VerticalAlignment="Center" HorizontalAlignment="Center" Spacing="12" MaxWidth="560">
+        <TextBlock Text="{Binding MissingText}" TextWrapping="Wrap" FontSize="16" Foreground="{DynamicResource TextBrush}" />
+        <TextBlock Classes="muted" TextWrapping="Wrap"
+                   Text="Its records stay in the catalog and you can still edit them. If the folder moved, point Reelkeeper to its new place." />
+        <Button x:Name="LocateButton" Content="Locate folder…" HorizontalAlignment="Left"
+                AutomationProperties.Name="Locate folder" />
+      </StackPanel>
+      <TextBlock IsVisible="{Binding !HasClip}" Classes="muted" VerticalAlignment="Center" HorizontalAlignment="Center"
+                 Text="Select a clip and press E to view it." />
+    </Panel>
+
+    <!-- Timeline: position, moments, pending in/out -->
+    <c:MomentsTimeline x:Name="Timeline" Grid.Row="1" Margin="12,8,12,0"
+                       Duration="{Binding Duration}" Position="{Binding Position}"
+                       InPoint="{Binding InPoint}" OutPoint="{Binding OutPoint}"
+                       Moments="{Binding Moments}" />
+
+    <!-- Transport -->
+    <Border Grid.Row="2" Classes="bar" BorderThickness="0,0,0,1" Padding="12,6">
+      <DockPanel LastChildFill="False">
+        <StackPanel DockPanel.Dock="Left" Orientation="Horizontal" Spacing="6" IsEnabled="{Binding CanPlay}">
+          <Button Command="{Binding SkipBackCommand}" Content="−5 s" ToolTip.Tip="Back 5 s (Shift+Left)" AutomationProperties.Name="Back 5 seconds" />
+          <Button Command="{Binding StepBackCommand}" Content="◀|" ToolTip.Tip="Back one frame, approximate (Left)" AutomationProperties.Name="Back one frame" />
+          <Button Command="{Binding TogglePlayCommand}" MinWidth="72" ToolTip.Tip="Play / pause (Space)" AutomationProperties.Name="Play or pause">
+            <Panel>
+              <TextBlock Text="Play" IsVisible="{Binding !IsPlaying}" />
+              <TextBlock Text="Pause" IsVisible="{Binding IsPlaying}" />
+            </Panel>
+          </Button>
+          <Button Command="{Binding StepForwardCommand}" Content="|▶" ToolTip.Tip="Forward one frame (Right)" AutomationProperties.Name="Forward one frame" />
+          <Button Command="{Binding SkipForwardCommand}" Content="+5 s" ToolTip.Tip="Forward 5 s (Shift+Right)" AutomationProperties.Name="Forward 5 seconds" />
+          <Button Command="{Binding PlayOnCommand}" Content="Play on" IsVisible="{Binding CanPlayOn}" ToolTip.Tip="Keep playing past the moment's end" AutomationProperties.Name="Play on" />
+          <TextBlock Text="{Binding PositionText}" VerticalAlignment="Center" Margin="10,0" FontFamily="Consolas,monospace"
+                     AutomationProperties.Name="Position" />
+        </StackPanel>
+        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="6">
+          <TextBlock Text="Volume" Classes="muted" VerticalAlignment="Center" />
+          <Slider Minimum="0" Maximum="100" Width="110" Value="{Binding Volume}" VerticalAlignment="Center"
+                  AutomationProperties.Name="Volume" ToolTip.Tip="Volume (Up / Down)" />
+          <Button Command="{Binding SetPosterCommand}" Content="Set poster" IsEnabled="{Binding CanPlay}"
+                  ToolTip.Tip="Use this frame as the clip's thumbnail" AutomationProperties.Name="Set poster frame" />
+          <Button Command="{Binding ResetPosterCommand}" Content="Default poster" IsEnabled="{Binding HasClip}"
+                  AutomationProperties.Name="Default poster frame" />
+        </StackPanel>
+      </DockPanel>
+    </Border>
+
+    <!-- Moments: marks, actions, the list (keyboard / screen-reader path to the timeline) -->
+    <Grid Grid.Row="3" ColumnDefinitions="*,Auto" Margin="12,6,12,8">
+      <StackPanel Grid.Column="0" Spacing="6">
+        <StackPanel Orientation="Horizontal" Spacing="6" IsEnabled="{Binding CanPlay}">
+          <Button Command="{Binding MarkInCommand}" Content="Mark in" ToolTip.Tip="I" AutomationProperties.Name="Mark in" />
+          <Button Command="{Binding MarkOutCommand}" Content="Mark out" ToolTip.Tip="O" AutomationProperties.Name="Mark out" />
+          <Button Command="{Binding SaveMomentCommand}" Classes="accent" ToolTip.Tip="M" AutomationProperties.Name="Save moment">
+            <Panel>
+              <TextBlock Text="Save moment" IsVisible="{Binding SelectedMoment, Converter={x:Static ObjectConverters.IsNull}}" />
+              <TextBlock Text="Update moment" IsVisible="{Binding SelectedMoment, Converter={x:Static ObjectConverters.IsNotNull}}" />
+            </Panel>
+          </Button>
+          <Button Command="{Binding ClearMarksCommand}" Content="Clear marks" ToolTip.Tip="Esc" AutomationProperties.Name="Clear marks" />
+          <TextBlock Text="{Binding MarksText}" Classes="muted" VerticalAlignment="Center" Margin="8,0" />
+        </StackPanel>
+        <TextBlock Text="{Binding Status}" IsVisible="{Binding Status, Converter={x:Static ObjectConverters.IsNotNull}}" TextWrapping="Wrap" />
+        <TextBlock Text="{Binding Error}" IsVisible="{Binding Error, Converter={x:Static ObjectConverters.IsNotNull}}"
+                   Foreground="{DynamicResource DangerBrush}" TextWrapping="Wrap" />
+      </StackPanel>
+      <StackPanel Grid.Column="1" Width="300" Spacing="4">
+        <DockPanel>
+          <TextBlock Text="{Binding EditingText, StringFormat='Editing: {0}'}" DockPanel.Dock="Left" VerticalAlignment="Center" />
+          <Button Content="Whole clip" Command="{Binding SelectClipCommand}" HorizontalAlignment="Right"
+                  IsVisible="{Binding SelectedMoment, Converter={x:Static ObjectConverters.IsNotNull}}"
+                  AutomationProperties.Name="Edit the whole clip" />
+        </DockPanel>
+        <ListBox x:Name="MomentList" ItemsSource="{Binding Moments}" SelectedItem="{Binding SelectedMoment, Mode=OneWay}"
+                 MaxHeight="110" AutomationProperties.Name="Moments of this clip">
+          <ListBox.ItemTemplate>
+            <DataTemplate x:DataType="vm:MomentMark">
+              <DockPanel>
+                <Button DockPanel.Dock="Right" Content="Delete" Padding="6,2"
+                        Command="{Binding $parent[UserControl].((vm:ViewerViewModel)DataContext).DeleteMomentCommand}"
+                        CommandParameter="{Binding}" AutomationProperties.Name="Delete moment" />
+                <Button DockPanel.Dock="Right" Content="Play" Padding="6,2" Margin="0,0,4,0"
+                        Command="{Binding $parent[UserControl].((vm:ViewerViewModel)DataContext).PlayMomentCommand}"
+                        CommandParameter="{Binding}" AutomationProperties.Name="Play moment" />
+                <TextBlock Text="{Binding Label}" VerticalAlignment="Center" />
+                <TextBlock Text=" (beyond the clip's end)" Classes="muted" IsVisible="{Binding OutOfRange}" VerticalAlignment="Center" />
+              </DockPanel>
+            </DataTemplate>
+          </ListBox.ItemTemplate>
+        </ListBox>
+      </StackPanel>
+    </Grid>
+  </Grid>
+</UserControl>

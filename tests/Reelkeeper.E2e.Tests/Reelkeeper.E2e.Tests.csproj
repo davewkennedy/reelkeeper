@@ -1,0 +1,24 @@
+<!-- Reelkeeper.E2e.Tests: black-box runs of the real reelkeeper.exe on the real FFmpeg
+     and the generated fixtures (tools cli and integ). Owner: Boomhauer. -->
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <IsPackable>false</IsPackable>
+    <IsTestProject>true</IsTestProject>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+    <PackageReference Include="xunit" />
+    <PackageReference Include="xunit.runner.visualstudio" />
+    <PackageReference Include="Microsoft.Data.Sqlite" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- built first, not referenced: the tests run the exe -->
+    <ProjectReference Include="..\..\src\Reelkeeper.Cli\Reelkeeper.Cli.csproj" ReferenceOutputAssembly="false" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Reelkeeper.TestKit.Core\Reelkeeper.TestKit.Core.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <Using Include="Xunit" />
+  </ItemGroup>
+</Project>

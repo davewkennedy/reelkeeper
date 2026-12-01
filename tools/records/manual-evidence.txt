@@ -1,0 +1,101 @@
+# Reelkeeper manual evidence (format: tests/README.txt, MANUAL EVIDENCE).
+#   ID | YYYY-MM-DD | commit | by | PASS or FAIL | note
+# The latest entry for an id decides; its commit must be an ancestor.
+
+# MOM-F-001 "accurate to within 2 frames", measured with
+# tools/viewer-framecheck (mark position vs the frame LibVLC shows),
+# 3 runs per video, LibVLC 3.0.24, software decoding:
+#   H.264 30 fps: seek <=1, step fwd 0, step back <=1, playing <=3.1
+#                 (one run; others <=1.7) frames
+#   H.264 60 fps: seek <=1, steps <=1, playing <=2.3 frames
+#   HEVC  30 fps: seek <=3.9, step fwd 2-4 (seek offset carried), step
+#                 back <=4, playing <=1.5 frames
+# Paused HEVC seeks land 2-4 frames early (steps are exact; one decoder
+# thread made it worse). Playing marks run ~1-2 frames late of the picture.
+MOM-F-001 | 2026-11-24 | 0be603d | John Redcorn | FAIL | H.264 paused within 1 frame; playing up to 3.1 frames; HEVC paused seeks up to 4 frames off. Decision pending (Hank/David)
+
+# MOM-F-001 re-measured after option B (9a12825: playing positions moved
+# back 30 ms and snapped to the frame on screen). 10 runs per video, worst
+# case over all runs, in frames (|mark - shown frame|):
+#                  paused seek  step fwd  step back  playing  (samples)
+#   H.264 30 fps      0.99        0.01      1.00      1.02    (616 play)
+#   H.264 60 fps      1.00        2.02      1.00      1.04    (635 play)
+#   HEVC  30 fps      3.89        3.99      4.00      1.02    (636 play)
+# Seek targets use a fixed seed (the same 20 per run), so seek and step
+# figures repeat run to run; the playing figures are sampled afresh.
+# Still FAIL: HEVC paused seeks land 2-4 frames early (steps carry it).
+MOM-F-001 | 2026-11-24 | 9a12825 | John Redcorn | FAIL | 10 runs/video worst case: H.264 paused <=2.02, playing <=1.04; HEVC paused <=4.00, playing <=1.02. Wording decision pending (Hank/David)
+
+# MOM-F-001 with VARIED seeds (FC_SEED 1-10 x 3 runs per video = 90 runs;
+# the fixed seed above repeated one set of 20 seeks). Worst case, frames:
+#                  paused seek  step fwd  step back  playing
+#   H.264 30 fps     32.6         1.01      1.00      1.02
+#   H.264 60 fps     34.1        27.0       1.00      1.04
+#   HEVC  30 fps     33.5        23.0       4.00      1.02
+# About 1 paused seek in 20-40 leaves the picture on a nearby earlier frame
+# (up to ~1 s), on every codec, and it does not settle (2.5 s wait). The
+# mark is the requested time; the picture is what is wrong. Options for
+# David in MORNING.txt (Peggy).
+MOM-F-001 | 2026-11-24 | 9a12825 | John Redcorn | FAIL | 90 runs varied seeds: playing <=1.04 all codecs; paused timeline seeks show a wrong picture up to 34 frames (1 in 20-40 seeks). Decision pending (MORNING.txt)
+
+# MOM-F-001 after David's decision B (3c892c1): while paused the viewer
+# shows FFmpeg's exact frame at the mark position. Measured on the SHIPPED
+# path with tools/viewer-appcheck: real ViewerView + ViewerViewModel in a
+# real window, LibVlcPlayer on hardware d3d11va (LibVLC's log said "Using
+# D3D11VA" in all 40 runs), the trimmed 97-plugin LibVLC, GTX 1650 and
+# i7-9700K. Frame-coded videos (16 + 3n, 256x256 or 4K, low QP, not
+# lossless so the GPU takes them), 10 seeds per video, worst case:
+#                     paused seek  step fwd  step back  (samples)
+#   H.264 30 fps          0           0          0      (460)
+#   H.264 60 fps          0           0          0      (460)
+#   HEVC  30 fps (x265)   0           0          0      (460)
+#   HEVC 4K60 Main10      0           0          0      (460; nvenc)
+# The overlay was shown, and LibVLC's surface hidden, at every paused
+# sample. Wait for the exact picture (median / max per run): 42-63 / up to
+# 179 ms at 256x256; 445-694 / up to 1556 ms on 4K60 10-bit (FFmpeg decodes
+# 4K HEVC in software from the previous keyframe; the old picture is dimmed
+# meanwhile). Two harness/grabber bugs were found and fixed on the way: a
+# 10-bit level shift in the frame identification (now calibrated through
+# the same FFmpeg conversion), and an open-GOP seek (x265 CRA keyframes:
+# frames 58-59 came back as 60), fixed in FfmpegFrameGrabber with a
+# 12-frame pre-roll.
+# Marks while PLAYING: not measurable directly on the hardware path (vmem
+# forces software decoding). Method: LibVLC snapshots (NuGet's full 3.0.24
+# set, already in the NuGet cache; the trimmed set has no image encoder;
+# same decoder and video output plugins; nothing that ships changes). A
+# snapshot is the NEXT picture the video output renders after the call, so
+# it reads late by its own latency. Software vs d3d11va, same real window,
+# 20 snapshots each, mean (snapshot - mark) in frames:
+#                lead 0 ms     lead 30 ms (shipped)   lead 1 frame
+#   24 fps      +1.50 / +1.45     +2.50 / +2.15        +2.60 / +2.60
+#   30 fps      +1.25 / +1.15     +2.55 / +2.45        +2.80 / +2.70
+#   60 fps      +1.50 / +0.95     +3.25 / +3.05        +2.15 / +2.35
+#                (software / d3d11va)
+# Reading: (1) d3d11va and software agree within 0.55 frames at every
+# rate and lead, so the hardware decoder doesn't change when a picture is
+# shown; (2) the offset moves with the lead by about the lead in frames,
+# so the check is sensitive to the mark; (3) at lead 0 the offset is
+# ~1.2-1.5 frames at every rate: that is the snapshot's own one-picture
+# latency (by its design), not an off-by-one in the mark. The absolute
+# figure comes from viewer-framecheck (vmem, software, 9a12825 entries
+# above): playing marks <=1.04 frames with the 30 ms lead. By (1) that
+# carries over to d3d11va. Not measured: the monitor/compositor's own
+# latency after the video output (about one refresh).
+MOM-F-001 | 2026-11-25 | 3c892c1 | John Redcorn | PASS | Shipped path (d3d11va, real window): paused seeks/steps 0 frames in 1840 samples incl. 4K60 10-bit; playing marks <=1.04 (vmem, software) and d3d11va = software within 0.55 (snapshot differential). 4K paused picture takes 0.5-1.6 s
+
+# Playback crash (Hank's decision, 2026-11-25): the shipped hardware path,
+# d3d11va in a real window, stressed with tools/viewer-appcheck in the
+# states closest to "no real output". Per clip and round: paused seeks and
+# steps, window minimized during play and seek, the view hidden (back to
+# the grid) mid-play, rapid resize, unload while a seek is pending, the
+# view detached while playing; each process ends by closing the window
+# while playing. 8 clips: the 7 playback fixtures (H.264 MOV/MP4/MKV, HEVC
+# 8 and 10-bit, MPEG-4 AVI, rotated) and a 4K60 HEVC Main10 45 Mb/s clip.
+# 5 processes x 2 rounds x 8 clips x 6 = 480 plays with seeks, 0 crashes
+# (pre-commit build, same LibVlcPlayer), then 96 more at 3c892c1, 0 crashes;
+# LibVLC's log: "Using D3D11VA". For comparison, the playback test's own
+# sequence with d3d11va and the DUMMY video output crashed 3 in 20
+# (0xC0000005), with a real window 0 in 20: so the headless NF-N-001 test
+# decodes in software. No network watch in this run (NF-N-001 stays the
+# headless test's).
+BRW-F-003 | 2026-11-25 | 3c892c1 | John Redcorn | PASS | Shipped d3d11va path, real window: 576 plays with seeks (minimized, hidden, resize, unload mid-seek, close while playing), 0 crashes

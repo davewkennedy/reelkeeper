@@ -1,0 +1,26 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Reelkeeper.App.Shell.ViewModels"
+             xmlns:core="using:Reelkeeper.Core.Model"
+             x:Class="Reelkeeper.App.Shell.Views.ChooseCollectionView"
+             x:DataType="vm:ChooseCollectionViewModel">
+  <StackPanel Margin="24" Spacing="12">
+    <TextBlock Text="{Binding Heading}" Classes="title" TextWrapping="Wrap" />
+    <ListBox ItemsSource="{Binding Collections}" SelectedItem="{Binding Selected}" IsVisible="{Binding HasCollections}" MaxHeight="220" AutomationProperties.Name="Collections">
+      <ListBox.ItemTemplate>
+        <DataTemplate x:DataType="core:CollectionSummary">
+          <Grid ColumnDefinitions="*,Auto">
+            <TextBlock Text="{Binding Name}" />
+            <TextBlock Grid.Column="1" Text="{Binding ItemCount}" Classes="faint" />
+          </Grid>
+        </DataTemplate>
+      </ListBox.ItemTemplate>
+    </ListBox>
+    <TextBlock Text="Or start a new collection:" Classes="muted" />
+    <TextBox Text="{Binding NewName}" Watermark="New collection name" AutomationProperties.Name="New collection name" />
+    <StackPanel Orientation="Horizontal" Spacing="10" HorizontalAlignment="Right">
+      <Button Content="Cancel" Command="{Binding CancelCommand}" />
+      <Button Content="Add" Classes="accent" Command="{Binding AddCommand}" />
+    </StackPanel>
+  </StackPanel>
+</UserControl>

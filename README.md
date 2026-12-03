@@ -11,10 +11,9 @@ never modifies your video files.
 **Status:** an early, working Windows desktop app (MVP). It's a personal
 open source project; expect rough edges.
 
-![Reelkeeper's library: a grid of video thumbnails with ratings and dates, proposed and accepted trips on the left](docs/screenshot.jpg)
+![Reelkeeper in use: browsing a grid of dive and travel clips, playing one in the viewer, and adding a keyword](docs/demo.gif)
 
-*The library view, shown with the synthetic test videos the test suite
-generates.*
+*An early build with real dive and travel clips (sped up).*
 
 ## Features
 
